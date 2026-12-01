@@ -1,6 +1,7 @@
 @page "/podbor/{DirectionSlug?}"
 @using FunFinder.Web.Components.Shared
 @using FunFinder.Web.Features.Food
+@using FunFinder.Web.Features.Walk
 @using FunFinder.Web.Features.Selection
 @inject NavigationManager Navigation
 
@@ -11,6 +12,11 @@
     {
         <a class="back-link" href="podbor"><span aria-hidden="true">←</span> К выбору направления</a>
         <FoodQuestionnaire />
+    }
+    else if (selectedDirection?.Slug == "walk")
+    {
+        <a class="back-link" href="podbor"><span aria-hidden="true">←</span> К выбору направления</a>
+        <WalkQuestionnaire />
     }
     else
     {
