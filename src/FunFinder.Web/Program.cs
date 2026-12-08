@@ -1,5 +1,6 @@
 using FunFinder.Web.Components;
 using FunFinder.Web.Data;
+using FunFinder.Web.Features.Recommendations;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,6 +10,7 @@ var connectionString = builder.Configuration.GetConnectionString("FunFinder")
 
 builder.Services.AddDbContextFactory<FunFinderDbContext>(options =>
     options.UseSqlite(connectionString));
+builder.Services.AddScoped<PlaceRecommendationService>();
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
@@ -26,6 +28,7 @@ app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages:
 
 app.UseAntiforgery();
 
+app.MapPost("/api/recommendations", PlaceRecommendationEndpoint.HandleAsync);
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
