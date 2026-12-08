@@ -1,5 +1,6 @@
 @page "/podbor/{DirectionSlug}/results"
 @using System.Globalization
+@using FunFinder.Web.Components.Shared
 @using FunFinder.Web.Features.Recommendations
 @inject NavigationManager Navigation
 @inject PlaceRecommendationService Recommendations
@@ -39,7 +40,7 @@
             @if (recommendation.HasAlternatives)
             {
                 <div class="message">
-                    <p>Точных совпадений нет. Показываем места с наибольшим числом совпадений. В списке указано, какие ответы отличаются.</p>
+                    <p>Точных совпадений нет. Показываем места с наибольшим числом совпадений. В карточках указано, какие ответы отличаются.</p>
                 </div>
             }
             <p class="result-count">Мест найдено — @recommendation.Places.Count</p>
@@ -47,17 +48,7 @@
                 @foreach (var place in recommendation.Places)
                 {
                     <li @key="place.Id">
-                        <h2>@place.Name</h2>
-                        <p>@place.Address</p>
-                        @if (place.UnmatchedAnswers is { Count: > 0 } unmatchedAnswers)
-                        {
-                            <ul aria-label="Ответы без совпадения" class="differences" role="list">
-                                @foreach (var unmatched in unmatchedAnswers)
-                                {
-                                    <li><strong>@unmatched.Question</strong> — @unmatched.Answer</li>
-                                }
-                            </ul>
-                        }
+                        <PlaceCard Place="place" />
                     </li>
                 }
             </ul>
