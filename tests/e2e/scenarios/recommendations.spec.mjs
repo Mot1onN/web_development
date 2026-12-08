@@ -1,0 +1,78 @@
+import { expect, test } from "../support/fixtures.mjs";
+import { answers, places } from "../support/seed-results.mjs";
+
+const entertainment = "/podbor/fun/results";
+
+test("С главной открывается каталог выбранного направления", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "Покушать", exact: true }).click();
+    await expect(page).toHaveURL(/\/podbor\/food\/results$/);
+    await expect(page.getByRole("heading", { name: places.food.name })).toBeVisible();
+    await expect(page.getByText(places.food.address, { exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: places.bowling.name })).toHaveCount(0);
+
+    await page.getByRole("link", { name: "К выбору направления" }).click();
+    await expect(page.getByRole("heading", { name: "Куда пойти в Челябинске?" })).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole("heading", { name: places.food.name })).toBeVisible();
+});
+
+test("Без фильтров видны все места выбранного направления", async ({ page }) => {
+    await page.goto(entertainment);
+    const catalog = page.getByRole("list", { name: "Все места" });
+    await expect(catalog.getByRole("listitem")).toHaveCount(2);
+    await expect(catalog.getByRole("heading")).toHaveText([places.bowling.name, places.karting.name]);
+});
+
+test("Ссылка с ответами открывает точное совпадение, которое возвращает API", async ({ page, request }) => {
+    const answerIds = [answers.bowling, answers.evening];
+    const response = await request.post("/api/recommendations", { data: { categorySlug: "fun", answerIds } });
+    expect(response.ok()).toBe(true);
+    const result = await response.json();
+    expect(result).toHaveLength(1);
+    expect(result[0].name).toBe(places.bowling.name);
+
+    const url = `${entertainment}?answerId=${answerIds[0]}&answerId=${answerIds[1]}`;
+    await page.goto(url);
+    await page.reload();
+    const catalog = page.getByRole("list", { name: "Подходящие места" });
+    await expect(catalog.getByRole("heading")).toHaveText([result[0].name]);
+    await expect(catalog.getByText(result[0].address, { exact: true })).toBeVisible();
+});
+
+test("При отсутствии точного совпадения указаны ближайшие места и отличия", async ({ page }) => {
+    await page.goto(`${entertainment}?answerId=${answers.bowling}&answerId=${answers.morning}`);
+    const catalog = page.getByRole("list", { name: "Ближайшие варианты" });
+    const bowling = catalog.locator(":scope > li").filter({ has: page.getByRole("heading", { name: places.bowling.name }) });
+    const karting = catalog.locator(":scope > li").filter({ has: page.getByRole("heading", { name: places.karting.name }) });
+    await expect(bowling.getByRole("list", { name: "Ответы без совпадения" })).toHaveText("Время — Утром");
+    await expect(karting.getByRole("list", { name: "Ответы без совпадения" })).toHaveText("Вид развлечения — Боулинг");
+});
+
+test("Пустой каталог показывает сообщение", async ({ page }) => {
+    await page.goto("/podbor/walk/results");
+    await expect(page.getByRole("heading", { name: "В этом направлении пока нет мест" })).toBeVisible();
+});
+
+test("Нечисловой и неизвестный ответы дают понятные ошибки", async ({ page }) => {
+    await page.goto(`${entertainment}?answerId=bad`);
+    await expect(page.getByText("В ссылке указан неверный идентификатор ответа.")).toBeVisible();
+
+    await page.goto(`${entertainment}?answerId=999`);
+    await expect(page.getByRole("heading", { name: "Не удалось выполнить подбор" })).toBeVisible();
+    await expect(page.getByText("Один или несколько ответов отсутствуют в выбранной категории.")).toBeVisible();
+});
+
+test("Неизвестное направление возвращает страницу 404", async ({ page }) => {
+    const response = await page.goto("/podbor/unknown/results");
+    expect(response.status()).toBe(404);
+    await expect(page.getByRole("heading", { name: "Страница не найдена" })).toBeVisible();
+});
+
+test("Список мест читается при размере текста 200%", async ({ page }) => {
+    await page.goto(entertainment);
+    await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+    await expect(page.getByRole("heading", { name: places.bowling.name })).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+});
