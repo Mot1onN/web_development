@@ -1,0 +1,34 @@
+@using FunFinder.Web.Features.Recommendations
+
+<article class="place-card" aria-labelledby="@TitleId">
+    <div>
+        <p class="category">@Place.Category</p>
+        <h2 id="@TitleId">@Place.Name</h2>
+        @if (!string.IsNullOrWhiteSpace(Place.Description))
+        {
+            <p class="description">@Place.Description</p>
+        }
+        @if (Place.UnmatchedAnswers is { Count: > 0 } unmatchedAnswers)
+        {
+            <p class="differences-title">Ответы без совпадения</p>
+            <ul class="differences" role="list">
+                @foreach (var unmatched in unmatchedAnswers)
+                {
+                    <li><strong>@unmatched.Question</strong> — @unmatched.Answer</li>
+                }
+            </ul>
+        }
+    </div>
+
+    <dl class="location">
+        <dt>Адрес</dt>
+        <dd>@(string.IsNullOrWhiteSpace(Place.Address) ? "Не указан" : Place.Address)</dd>
+    </dl>
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public PlaceRecommendation Place { get; set; } = null!;
+
+    private string TitleId => $"place-{Place.Id}-title";
+}
