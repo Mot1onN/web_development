@@ -9,7 +9,7 @@
     gap: .5rem;
     min-height: 2.75rem;
     margin-block: .25rem .7rem;
-    color: #465d52;
+    color: var(--muted);
     font-weight: 650;
     text-underline-offset: .2em;
 }
@@ -17,8 +17,8 @@
 .results-heading {
     padding: clamp(1.25rem, 4vw, 2.25rem);
     border-radius: clamp(1.1rem, 3vw, 1.75rem);
-    background: #18382e;
-    color: #f5f3ec;
+    background: var(--pine);
+    color: var(--lime);
 }
 
 .results-heading h1 {
@@ -35,7 +35,7 @@
 
 .result-count {
     margin-block: 1.35rem .55rem;
-    color: #465d52;
+    color: var(--muted);
     font-weight: 650;
 }
 
@@ -48,7 +48,7 @@
     list-style: none;
 }
 
-.place-list > li {
+.place-list li {
     min-width: 0;
 }
 
@@ -59,24 +59,14 @@
 }
 
 .message p {
-    margin: 0;
-    color: #465d52;
+    margin: .4rem 0 0;
+    color: var(--muted);
 }
 
 .message {
     margin-block-start: 1.35rem;
     padding: 1.15rem;
-    border: 1px solid #d8ded2;
+    border: 1px solid var(--line);
     border-radius: .75rem;
-    background: #fffdf8;
-}
-
-.message p {
-    margin-block-start: .4rem;
-}
-
-@media (max-width: 36rem) {
-    .place-list > li {
-        grid-template-columns: minmax(0, 1fr);
-    }
+    background: var(--surface);
 }

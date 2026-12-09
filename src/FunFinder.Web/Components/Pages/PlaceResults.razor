@@ -2,21 +2,22 @@
 @using System.Globalization
 @using FunFinder.Web.Components.Shared
 @using FunFinder.Web.Features.Recommendations
+@using FunFinder.Web.Features.Selection
 @inject NavigationManager Navigation
 @inject PlaceRecommendationService Recommendations
 
 <PageTitle>@Heading — FunFinder</PageTitle>
 
-@if (directionTitle is { } currentDirection && result is { } recommendation)
+@if (direction is { } currentDirection && result is { } recommendation)
 {
     <div class="results">
-        <a class="back-link" href="./">
-            <span aria-hidden="true">←</span> К выбору направления
+        <a class="back-link" href="@($"podbor/{currentDirection.Slug}")">
+            <span aria-hidden="true">←</span> К направлению
         </a>
 
         <header class="results-heading">
             <h1>@Heading</h1>
-            <p>«@currentDirection» · Челябинск</p>
+            <p>«@currentDirection.Title» · Челябинск</p>
         </header>
 
         @if (recommendation.Errors is { } errors)
@@ -66,7 +67,7 @@
     [CascadingParameter]
     private HttpContext? RequestContext { get; set; }
 
-    private string? directionTitle;
+    private ActivityDirection? direction;
     private PlaceRecommendationResult? result;
 
     private bool HasFilters => AnswerIds is { Length: > 0 };
@@ -77,15 +78,10 @@
     protected override async Task OnParametersSetAsync()
     {
         result = null;
-        directionTitle = DirectionSlug?.ToLowerInvariant() switch
-        {
-            "food" => "Покушать",
-            "fun" => "Поразвлечься",
-            "walk" => "Погулять",
-            _ => null
-        };
+        direction = ActivityDirection.All.FirstOrDefault(item =>
+            string.Equals(item.Slug, DirectionSlug, StringComparison.OrdinalIgnoreCase));
 
-        if (directionTitle is null)
+        if (direction is null)
         {
             Navigation.NotFound();
             return;
@@ -104,7 +100,7 @@
         }
 
         result = await Recommendations.FindAsync(
-            DirectionSlug,
+            direction.Slug,
             selectedIds,
             RequestContext?.RequestAborted ?? CancellationToken.None);
     }

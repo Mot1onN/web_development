@@ -1,5 +1,6 @@
 using FunFinder.Web.Components;
 using FunFinder.Web.Data;
+using FunFinder.Web.Data.Seeding;
 using FunFinder.Web.Features.Recommendations;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,7 +10,10 @@ var connectionString = builder.Configuration.GetConnectionString("FunFinder")
     ?? throw new InvalidOperationException("The FunFinder connection string is missing.");
 
 builder.Services.AddDbContextFactory<FunFinderDbContext>(options =>
-    options.UseSqlite(connectionString));
+    options.UseSqlite(connectionString)
+        .UseSeeding((context, _) => DemoDataSeeder.Seed((FunFinderDbContext)context))
+        .UseAsyncSeeding((context, _, cancellationToken) =>
+            DemoDataSeeder.SeedAsync((FunFinderDbContext)context, cancellationToken)));
 builder.Services.AddScoped<PlaceRecommendationService>();
 
 builder.Services.AddRazorComponents()
