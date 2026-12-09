@@ -1,5 +1,24 @@
 # «FunFinder»
 
+FunFinder — веб-сайт для подбора мест в Челябинске. Пользователь выбирает, хочет он покушать, поразвлечься или погулять, отвечает на несколько вопросов и получает список подходящих мест.
+
+## Технологии
+
+- ASP.NET Core и Blazor
+- Entity Framework Core для работы с базой данных
+- Git и GitHub, Visual Studio Code
+
+## Команда
+
+| Участник | GitHub |
+| --- | --- |
+| Бородулин Владислав | [@vladislavEU111](https://github.com/vladislavEU111) |
+| Бутаков Дмитрий | [@DimaButakov](https://github.com/DimaButakov) |
+| Корякин Данил | [@danilkoryakin2006-bit](https://github.com/danilkoryakin2006-bit) |
+| Курманов Радмир | [@Mot1onN](https://github.com/Mot1onN) |
+| Корнев Егор | [@EgorDoy](https://github.com/EgorDoy) |
+
+[Техническое задание](Техническое%20задание.md)
 
 ## Запуск в VS Code
 
@@ -36,6 +55,6 @@ curl -H 'Content-Type: application/json' -d '{"categorySlug":"entertainment","an
 
 ## Список мест
 
-Ссылки на главной открывают список мест выбранного направления. Адрес страницы — `/podbor/{direction}/results`, где `direction` принимает значение `food`, `fun` или `walk`.
+На экране подбора выберите направление и откройте «Все места направления». Адрес страницы — `/podbor/{direction}/results`, где `direction` принимает значение `food`, `fun` или `walk`.
 
 Для подбора по ответам передайте их идентификаторы из таблицы `Answers` отдельными параметрами `answerId`, например `/podbor/fun/results?answerId=12&answerId=34`. Страница использует сервис подбора из API и показывает ближайшие варианты с расхождениями, пустой список и ошибки фильтров.
