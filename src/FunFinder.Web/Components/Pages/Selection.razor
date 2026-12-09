@@ -6,7 +6,16 @@
 <PageTitle>@(selectedDirection is null ? "Выбор направления — FunFinder" : $"{selectedDirection.Title} — FunFinder")</PageTitle>
 
 <div class="selection">
-    <a class="back-link" href="./"><span aria-hidden="true">←</span> На главную</a>
+    <nav aria-label="Навигация по подбору">
+        <a class="back-link" href="./"><span aria-hidden="true">←</span> На главную</a>
+
+        @if (selectedDirection is { } direction)
+        {
+            <a class="button button--primary" href="@($"podbor/{direction.Slug}/results")">
+                Все места направления
+            </a>
+        }
+    </nav>
 
     <section class="selection-intro" aria-labelledby="selection-title">
         @if (selectedDirection is null)
