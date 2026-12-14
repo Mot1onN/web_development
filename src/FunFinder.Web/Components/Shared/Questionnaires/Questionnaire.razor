@@ -1,0 +1,142 @@
+@using System.Globalization
+@using FunFinder.Web.Features.Selection
+@using Microsoft.AspNetCore.WebUtilities
+@rendermode InteractiveServer
+@inject QuestionnaireService Questionnaires
+
+<section class="questionnaire" aria-labelledby="@TitleId">
+    <header class="questionnaire-header">
+        <h1 id="@TitleId">@Title</h1>
+        <p>@Description</p>
+    </header>
+
+    <div class="questionnaire-body">
+        @if (questions is null)
+        {
+            <p role="status">Загружаем вопросы…</p>
+        }
+        else if (questions.Count == 0)
+        {
+            <p>Вопросы для этого направления пока недоступны.</p>
+        }
+        else if (step < questions.Count)
+        {
+            var currentStep = step;
+            var question = questions[currentStep];
+
+            <div class="progress">
+                <span>Вопрос @(currentStep + 1) из @questions.Count</span>
+                <progress value="@(currentStep + 1)" max="@questions.Count" aria-label="Шаг анкеты"></progress>
+            </div>
+
+            <h2 @ref="stepHeading" id="@QuestionId" tabindex="-1">@question.Prompt</h2>
+
+            <form @key="question" @onsubmit="() => Next(currentStep)" @onsubmit:preventDefault>
+                <fieldset aria-labelledby="@QuestionId" disabled="@(!RendererInfo.IsInteractive)">
+                    @foreach (var option in question.Options)
+                    {
+                        <label class="option">
+                            <input type="radio" name="@AnswerName" value="@option.Id"
+                                   checked="@(answers[currentStep] == option)"
+                                   @onchange="() => answers[currentStep] = option" />
+                            <span>@option.Text</span>
+                        </label>
+                    }
+                </fieldset>
+
+                <div class="actions">
+                    @if (currentStep > 0)
+                    {
+                        <button class="button secondary" type="button" @onclick="() => MoveTo(currentStep - 1)">Назад</button>
+                    }
+                    <button class="button button--primary next" type="submit"
+                            disabled="@(!RendererInfo.IsInteractive || answers[currentStep] is null)">
+                        @(currentStep == questions.Count - 1 ? "Проверить ответы" : "Далее")
+                    </button>
+                </div>
+            </form>
+        }
+        else
+        {
+            <h2 @ref="stepHeading" tabindex="-1">Ваши ответы</h2>
+            <dl class="answers">
+                @for (var index = 0; index < questions.Count; index++)
+                {
+                    <div>
+                        <dt>@questions[index].SummaryLabel</dt>
+                        <dd>@(answers[index]?.Text)</dd>
+                    </div>
+                }
+            </dl>
+            <div class="actions review-actions">
+                <a class="button button--primary" href="@ResultsUrl">Подобрать места</a>
+                <button class="button secondary" type="button" @onclick="() => MoveTo(0)">Изменить ответы</button>
+                <button class="button secondary" type="button" @onclick="Restart">Начать заново</button>
+            </div>
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public string DirectionSlug { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public string Description { get; set; } = "";
+
+    [CascadingParameter]
+    private HttpContext? RequestContext { get; set; }
+
+    private string TitleId => $"{DirectionSlug}-title";
+    private string QuestionId => $"{DirectionSlug}-question";
+    private string AnswerName => $"{DirectionSlug}-answer";
+    private string ResultsUrl => QueryHelpers.AddQueryString(
+        $"podbor/{DirectionSlug}/results",
+        answers.OfType<QuestionnaireOption>().Select(answer =>
+            new KeyValuePair<string, string?>("answerId", answer.Id.ToString(CultureInfo.InvariantCulture))));
+
+    private IReadOnlyList<QuestionnaireQuestion>? questions;
+    private QuestionnaireOption?[] answers = [];
+    private ElementReference stepHeading;
+    private int step;
+    private bool focusHeading;
+
+    protected override async Task OnInitializedAsync()
+    {
+        questions = await Questionnaires.LoadAsync(
+            DirectionSlug, RequestContext?.RequestAborted ?? CancellationToken.None);
+        answers = new QuestionnaireOption?[questions.Count];
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusHeading)
+        {
+            focusHeading = false;
+            await stepHeading.FocusAsync();
+        }
+    }
+
+    private void Next(int currentStep)
+    {
+        if (step == currentStep && answers[currentStep] is not null)
+        {
+            MoveTo(currentStep + 1);
+        }
+    }
+
+    private void Restart()
+    {
+        Array.Clear(answers);
+        MoveTo(0);
+    }
+
+    private void MoveTo(int nextStep)
+    {
+        step = nextStep;
+        focusHeading = true;
+    }
+}
