@@ -6,18 +6,19 @@
 
 <PageTitle>@(selectedDirection is null ? "Выбор направления — FunFinder" : $"{selectedDirection.Title} — FunFinder")</PageTitle>
 
-<div class="selection">
-    <div class="selection-navigation">
+<div class="@(selectedDirection is null ? "selection" : "flow-shell")">
+    <nav class="flow-nav" aria-label="Навигация по подбору">
         @if (selectedDirection is { } direction)
         {
-            <a class="back-link" href="podbor"><span aria-hidden="true">←</span> К выбору направления</a>
-            <a class="results-link" href="@($"podbor/{direction.Slug}/results")">Все места направления</a>
+            <a class="flow-link" href="podbor" aria-label="К выбору направления"><span aria-hidden="true">←</span> К выбору</a>
+            <a class="flow-link flow-link--secondary" href="@($"podbor/{direction.Slug}/results")"
+               aria-label="Все места направления">Все места</a>
         }
         else
         {
-            <a class="back-link" href="./"><span aria-hidden="true">←</span> На главную</a>
+            <a class="flow-link" href="./"><span aria-hidden="true">←</span> На главную</a>
         }
-    </div>
+    </nav>
 
     @if (selectedDirection is { } questionnaireDirection)
     {
@@ -33,10 +34,9 @@
             <p>Выберите направление, чтобы начать подбор мест в Челябинске.</p>
         </section>
 
-        <section class="selection-options" aria-labelledby="options-title">
-            <h2 id="options-title">Направления</h2>
+        <div class="selection-options">
             <DirectionCards />
-        </section>
+        </div>
     }
 </div>
 
