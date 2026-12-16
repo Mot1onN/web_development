@@ -1,7 +1,13 @@
-.back-link {
-    display: block;
+.questionnaire-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
     max-width: 46rem;
     margin: 0 auto 1rem;
+}
+
+.back-link {
     color: var(--muted);
     font-weight: 650;
     text-underline-offset: .2em;

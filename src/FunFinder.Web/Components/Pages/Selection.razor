@@ -8,20 +8,30 @@
 <PageTitle>@(selectedDirection is null ? "Выбор направления — FunFinder" : $"{selectedDirection.Title} — FunFinder")</PageTitle>
 
 <div class="selection">
+    <nav aria-label="Навигация по подбору">
+        @if (selectedDirection is { } direction)
+        {
+            <a class="back-link" href="podbor"><span aria-hidden="true">←</span> К выбору направления</a>
+            <a class="button button--primary" href="@($"podbor/{direction.Slug}/results")">
+                Все места направления
+            </a>
+        }
+        else
+        {
+            <a class="back-link" href="./"><span aria-hidden="true">←</span> На главную</a>
+        }
+    </nav>
+
     @if (selectedDirection?.Slug == "fun")
     {
-        <a class="back-link" href="podbor"><span aria-hidden="true">←</span> К выбору направления</a>
         <EntertainmentQuestionnaire />
     }
     else if (selectedDirection?.Slug == "food")
     {
-        <a class="back-link" href="podbor"><span aria-hidden="true">←</span> К выбору направления</a>
         <FoodQuestionnaire />
     }
     else
     {
-        <a class="back-link" href="./"><span aria-hidden="true">←</span> На главную</a>
-
         <section class="selection-intro" aria-labelledby="selection-title">
             @if (selectedDirection is null)
             {
