@@ -3,15 +3,27 @@
     margin-inline: auto;
 }
 
-.back-link {
+.selection-navigation {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1rem;
+    margin-block: .25rem .7rem;
+}
+
+.back-link,
+.results-link {
     display: inline-flex;
     align-items: center;
     gap: .5rem;
     min-height: 2.75rem;
-    margin-block: .25rem .7rem;
     color: var(--muted);
     font-weight: 650;
     text-underline-offset: .2em;
+}
+
+.results-link {
+    color: var(--pine);
 }
 
 .selection-intro {
