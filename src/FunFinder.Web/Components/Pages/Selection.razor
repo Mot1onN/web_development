@@ -1,0 +1,59 @@
+@page "/podbor/{DirectionSlug?}"
+@using FunFinder.Web.Components.Shared
+@using FunFinder.Web.Components.Shared.Questionnaires
+@using FunFinder.Web.Features.Selection
+@inject NavigationManager Navigation
+
+<PageTitle>@(selectedDirection is null ? "Выбор направления — FunFinder" : $"{selectedDirection.Title} — FunFinder")</PageTitle>
+
+<div class="@(selectedDirection is null ? "selection" : "flow-shell")">
+    <nav class="flow-nav" aria-label="Навигация по подбору">
+        @if (selectedDirection is { } direction)
+        {
+            <a class="flow-link" href="podbor" aria-label="К выбору направления"><span aria-hidden="true">←</span> К выбору</a>
+            <a class="flow-link flow-link--secondary" href="@($"podbor/{direction.Slug}/results")"
+               aria-label="Все места направления">Все места</a>
+        }
+        else
+        {
+            <a class="flow-link" href="./"><span aria-hidden="true">←</span> На главную</a>
+        }
+    </nav>
+
+    @if (selectedDirection is { } questionnaireDirection)
+    {
+        <Questionnaire @key="questionnaireDirection.Slug"
+                       DirectionSlug="@questionnaireDirection.Slug"
+                       Title="@questionnaireDirection.Title"
+                       Description="@questionnaireDirection.QuestionnaireDescription" />
+    }
+    else
+    {
+        <section class="selection-intro" aria-labelledby="selection-title">
+            <h1 id="selection-title">Чем хотите заняться?</h1>
+            <p>Выберите направление, чтобы начать подбор мест в Челябинске.</p>
+        </section>
+
+        <div class="selection-options">
+            <DirectionCards />
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string? DirectionSlug { get; set; }
+
+    private ActivityDirection? selectedDirection;
+
+    protected override void OnParametersSet()
+    {
+        selectedDirection = ActivityDirection.All.FirstOrDefault(direction =>
+            string.Equals(direction.Slug, DirectionSlug, StringComparison.OrdinalIgnoreCase));
+
+        if (DirectionSlug is not null && selectedDirection is null)
+        {
+            Navigation.NotFound();
+        }
+    }
+}

@@ -1,0 +1,124 @@
+.hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+    border-radius: clamp(1.25rem, 3vw, 2rem);
+    background: var(--pine);
+    color: #faf9f4;
+}
+
+.hero-copy {
+    align-self: center;
+    padding: clamp(1.25rem, 4.25vw, 3.75rem);
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(1.8rem, 5.2vw, 4.35rem);
+    font-weight: 780;
+    line-height: 1.01;
+    letter-spacing: -.06em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+}
+
+h1 span {
+    display: block;
+    color: var(--lime);
+}
+
+.hero-copy p {
+    max-width: 35ch;
+    margin: clamp(.85rem, 2vw, 1.3rem) 0 clamp(1.15rem, 3vw, 1.75rem);
+    color: #d4dfd4;
+    font-size: clamp(1rem, 1.6vw, 1.15rem);
+}
+
+.hero-copy .button:focus-visible {
+    outline-color: var(--lime);
+}
+
+.hero-image {
+    position: relative;
+    margin: 0;
+    isolation: isolate;
+    background: #2d4a48;
+}
+
+.hero-image img {
+    display: block;
+    width: 100%;
+    height: clamp(9rem, 34vw, 15rem);
+    object-fit: cover;
+    object-position: 57% 58%;
+}
+
+figcaption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .2rem .75rem;
+    padding: .55rem 1.25rem .75rem;
+    background: var(--pine);
+    font-size: .9rem;
+}
+
+figcaption span {
+    font-size: .8rem;
+}
+
+figcaption a {
+    text-underline-offset: .2em;
+}
+
+figcaption a:focus-visible {
+    outline-color: var(--lime);
+}
+
+.directions {
+    margin-block-start: clamp(1.5rem, 4vw, 3.5rem);
+    scroll-margin-block: 1.25rem;
+}
+
+h2 {
+    margin: 0 0 1.05rem;
+    font-size: clamp(1.55rem, 3vw, 2.4rem);
+    line-height: 1.15;
+    letter-spacing: -.045em;
+}
+
+@media (min-width: 44rem) {
+    .hero {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+        min-height: clamp(21rem, 34vw, 29rem);
+    }
+
+    .hero-image img {
+        position: absolute;
+        z-index: -2;
+        height: 100%;
+    }
+
+    .hero-image::after {
+        position: absolute;
+        z-index: -1;
+        inset: 45% 0 0;
+        background: linear-gradient(transparent, #101e18ed);
+        content: "";
+    }
+
+    figcaption {
+        position: absolute;
+        inset: auto 0 0;
+        padding: .75rem clamp(1.25rem, 2.5vw, 2rem);
+        background: transparent;
+    }
+}
+
+@media (max-width: 30rem) {
+    .hero-copy .button {
+        width: 100%;
+        justify-content: space-between;
+    }
+}

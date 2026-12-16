@@ -7,5 +7,6 @@ public sealed class Answer
     public Question Question { get; set; } = null!;
     public required string Text { get; set; }
     public int SortOrder { get; set; }
+    public bool IsNeutral { get; set; }
     public ICollection<Place> Places { get; } = new List<Place>();
 }

@@ -1,0 +1,20 @@
+@using FunFinder.Web.Features.Selection
+
+<ul class="direction-grid" role="list">
+    @foreach (var direction in ActivityDirection.All)
+    {
+        var titleId = $"direction-{direction.Slug}-title";
+        var descriptionId = $"direction-{direction.Slug}-description";
+        <li>
+            <a class="@($"direction-card direction-card--{direction.Slug}")" href="@($"podbor/{direction.Slug}")"
+               aria-labelledby="@titleId" aria-describedby="@descriptionId">
+                <span class="direction-icon" aria-hidden="true">@direction.Symbol</span>
+                <div class="direction-copy">
+                    <strong class="direction-title" id="@titleId">@direction.Title</strong>
+                    <p id="@descriptionId">@direction.Description</p>
+                </div>
+                <span class="direction-arrow" aria-hidden="true">→</span>
+            </a>
+        </li>
+    }
+</ul>

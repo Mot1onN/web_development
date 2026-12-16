@@ -1,0 +1,30 @@
+.selection {
+    max-width: 64rem;
+    margin-inline: auto;
+}
+
+.selection-intro {
+    padding: var(--flow-padding);
+    border-radius: var(--flow-radius);
+    background: var(--pine);
+    color: #faf9f4;
+}
+
+h1 {
+    margin: 0;
+    font-size: var(--flow-title);
+    font-weight: 780;
+    line-height: 1.06;
+    letter-spacing: -.055em;
+    text-wrap: balance;
+}
+
+p {
+    margin: .85rem 0 0;
+    color: #d4dfd4;
+    font-size: clamp(1rem, 2vw, 1.1rem);
+}
+
+.selection-options {
+    margin-block-start: clamp(.85rem, 3vw, 1.65rem);
+}

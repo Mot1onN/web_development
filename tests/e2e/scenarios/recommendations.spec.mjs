@@ -5,14 +5,16 @@ const entertainment = "/podbor/fun/results";
 
 test("С главной открывается каталог выбранного направления", async ({ page }) => {
     await page.goto("/");
+    await page.getByRole("link", { name: "Начать подбор" }).click();
     await page.getByRole("link", { name: "Покушать", exact: true }).click();
+    await page.getByRole("link", { name: "Все места направления" }).click();
     await expect(page).toHaveURL(/\/podbor\/food\/results$/);
     await expect(page.getByRole("heading", { name: places.food.name })).toBeVisible();
     await expect(page.getByText(places.food.address, { exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: places.bowling.name })).toHaveCount(0);
 
     await page.getByRole("link", { name: "К выбору направления" }).click();
-    await expect(page.getByRole("heading", { name: "Куда пойти в Челябинске?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Чем хотите заняться?", level: 1 })).toBeVisible();
     await page.goBack();
     await expect(page.getByRole("heading", { name: places.food.name })).toBeVisible();
 });
@@ -24,7 +26,7 @@ test("Без фильтров видны все места выбранного 
     await expect(catalog.getByRole("heading")).toHaveText([places.bowling.name, places.karting.name]);
 });
 
-test("Ссылка с ответами открывает точное совпадение, которое возвращает API", async ({ page, request }) => {
+test("Анкета открывает точное совпадение, которое возвращает API", async ({ page, request }) => {
     const answerIds = [answers.bowling, answers.evening];
     const response = await request.post("/api/recommendations", { data: { categorySlug: "fun", answerIds } });
     expect(response.ok()).toBe(true);
@@ -32,8 +34,16 @@ test("Ссылка с ответами открывает точное совп�
     expect(result).toHaveLength(1);
     expect(result[0].name).toBe(places.bowling.name);
 
-    const url = `${entertainment}?answerId=${answerIds[0]}&answerId=${answerIds[1]}`;
-    await page.goto(url);
+    await page.goto("/podbor/fun");
+    await page.getByRole("radio", { name: "Боулинг", exact: true }).check();
+    await page.getByRole("button", { name: "Далее", exact: true }).click();
+    await page.getByRole("radio", { name: "Вечером", exact: true }).check();
+    await page.getByRole("button", { name: "Проверить ответы" }).click();
+    await expect(page.getByRole("heading", { name: "Ваши ответы" })).toBeVisible();
+    await page.getByRole("link", { name: "Подобрать места" }).click();
+    await expect(page).toHaveURL(url =>
+        url.pathname === entertainment && url.searchParams.getAll("answerId").join(",") === answerIds.join(","),
+    );
     await page.reload();
     const catalog = page.getByRole("list", { name: "Подходящие места" });
     await expect(catalog.getByRole("heading")).toHaveText([result[0].name]);
@@ -43,10 +53,11 @@ test("Ссылка с ответами открывает точное совп�
 test("При отсутствии точного совпадения указаны ближайшие места и отличия", async ({ page }) => {
     await page.goto(`${entertainment}?answerId=${answers.bowling}&answerId=${answers.morning}`);
     const catalog = page.getByRole("list", { name: "Ближайшие варианты" });
-    const bowling = catalog.locator(":scope > li").filter({ has: page.getByRole("heading", { name: places.bowling.name }) });
-    const karting = catalog.locator(":scope > li").filter({ has: page.getByRole("heading", { name: places.karting.name }) });
-    await expect(bowling.getByRole("list", { name: "Ответы без совпадения" })).toHaveText("Время — Утром");
-    await expect(karting.getByRole("list", { name: "Ответы без совпадения" })).toHaveText("Вид развлечения — Боулинг");
+    const bowling = catalog.getByRole("article", { name: places.bowling.name });
+    const karting = catalog.getByRole("article", { name: places.karting.name });
+    await expect(bowling.getByText("Ответы без совпадения", { exact: true })).toBeVisible();
+    await expect(bowling.getByRole("listitem")).toHaveText("Время — Утром");
+    await expect(karting.getByRole("listitem")).toHaveText("Вид развлечения — Боулинг");
 });
 
 test("Пустой каталог показывает сообщение", async ({ page }) => {

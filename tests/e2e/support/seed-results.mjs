@@ -13,6 +13,9 @@ export function seedResults(databasePath) {
     try {
         database.exec(`
             BEGIN;
+            DELETE FROM Places;
+            DELETE FROM Questions WHERE CategoryId = (SELECT Id FROM Categories WHERE Slug = 'entertainment');
+
             INSERT INTO Questions (Id, CategoryId, Text, SortOrder)
                 SELECT 101, Id, 'Вид развлечения', 1 FROM Categories WHERE Slug = 'entertainment';
             INSERT INTO Questions (Id, CategoryId, Text, SortOrder)

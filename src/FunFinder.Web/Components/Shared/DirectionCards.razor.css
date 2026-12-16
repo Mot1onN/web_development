@@ -1,0 +1,93 @@
+.direction-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(.55rem, 1.5vw, 1.1rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.direction-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "icon copy arrow";
+    align-items: center;
+    gap: .75rem;
+    height: 100%;
+    padding: clamp(.85rem, 2.2vw, 1.45rem);
+    border: 1px solid var(--line);
+    border-radius: 1.1rem;
+    background: var(--surface);
+    overflow-wrap: anywhere;
+    text-decoration: none;
+}
+
+.direction-card:hover,
+.direction-card:focus-visible {
+    border-color: #5e816a;
+    background: #f9fbf2;
+}
+
+.direction-copy {
+    grid-area: copy;
+}
+
+.direction-arrow {
+    grid-area: arrow;
+    color: var(--muted);
+    font-size: 1.2rem;
+}
+
+.direction-card--food {
+    --icon-bg: #ffebd4;
+    --icon-ink: #87491f;
+}
+
+.direction-card--fun {
+    --icon-bg: #ece5fb;
+    --icon-ink: #5c3d83;
+}
+
+.direction-card--walk {
+    --icon-bg: #e4efcb;
+    --icon-ink: #435a27;
+}
+
+.direction-icon {
+    grid-area: icon;
+    display: grid;
+    place-items: center;
+    inline-size: clamp(2.25rem, 5vw, 2.9rem);
+    block-size: clamp(2.25rem, 5vw, 2.9rem);
+    border-radius: .9rem;
+    background: var(--icon-bg);
+    color: var(--icon-ink);
+    font: 1.45rem/1 "Segoe UI Symbol", system-ui, sans-serif;
+}
+
+.direction-title {
+    display: block;
+    margin: 0 0 .25rem;
+    font-size: clamp(1.05rem, 2vw, 1.4rem);
+    line-height: 1.2;
+    letter-spacing: -.025em;
+}
+
+p {
+    margin: 0;
+    color: var(--muted);
+    font-size: clamp(.875rem, 1.5vw, 1rem);
+}
+
+@media (min-width: 42rem) {
+    .direction-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .direction-card {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "icon arrow" "copy copy";
+        grid-template-rows: auto 1fr;
+        align-items: start;
+    }
+}

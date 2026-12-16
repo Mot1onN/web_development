@@ -1,21 +1,25 @@
 @page "/podbor/{DirectionSlug}/results"
 @using System.Globalization
+@using FunFinder.Web.Components.Shared
 @using FunFinder.Web.Features.Recommendations
+@using FunFinder.Web.Features.Selection
 @inject NavigationManager Navigation
 @inject PlaceRecommendationService Recommendations
 
 <PageTitle>@Heading — FunFinder</PageTitle>
 
-@if (directionTitle is { } currentDirection && result is { } recommendation)
+@if (direction is { } currentDirection && result is { } recommendation)
 {
-    <div class="results">
-        <a class="back-link" href="./">
-            <span aria-hidden="true">←</span> К выбору направления
-        </a>
+    <div class="results flow-shell">
+        <nav class="flow-nav" aria-label="Навигация по подбору">
+            <a class="flow-link" href="podbor" aria-label="К выбору направления">
+                <span aria-hidden="true">←</span> К выбору
+            </a>
+        </nav>
 
         <header class="results-heading">
             <h1>@Heading</h1>
-            <p>«@currentDirection» · Челябинск</p>
+            <p>«@currentDirection.Title» · Челябинск</p>
         </header>
 
         @if (recommendation.Errors is { } errors)
@@ -39,7 +43,7 @@
             @if (recommendation.HasAlternatives)
             {
                 <div class="message">
-                    <p>Точных совпадений нет. Показываем места с наибольшим числом совпадений. В списке указано, какие ответы отличаются.</p>
+                    <p>Точных совпадений нет. Показываем места с наибольшим числом совпадений. В карточках указано, какие ответы отличаются.</p>
                 </div>
             }
             <p class="result-count">Мест найдено — @recommendation.Places.Count</p>
@@ -47,17 +51,7 @@
                 @foreach (var place in recommendation.Places)
                 {
                     <li @key="place.Id">
-                        <h2>@place.Name</h2>
-                        <p>@place.Address</p>
-                        @if (place.UnmatchedAnswers is { Count: > 0 } unmatchedAnswers)
-                        {
-                            <ul aria-label="Ответы без совпадения" class="differences" role="list">
-                                @foreach (var unmatched in unmatchedAnswers)
-                                {
-                                    <li><strong>@unmatched.Question</strong> — @unmatched.Answer</li>
-                                }
-                            </ul>
-                        }
+                        <PlaceCard Place="place" />
                     </li>
                 }
             </ul>
@@ -75,7 +69,7 @@
     [CascadingParameter]
     private HttpContext? RequestContext { get; set; }
 
-    private string? directionTitle;
+    private ActivityDirection? direction;
     private PlaceRecommendationResult? result;
 
     private bool HasFilters => AnswerIds is { Length: > 0 };
@@ -86,15 +80,10 @@
     protected override async Task OnParametersSetAsync()
     {
         result = null;
-        directionTitle = DirectionSlug?.ToLowerInvariant() switch
-        {
-            "food" => "Покушать",
-            "fun" => "Поразвлечься",
-            "walk" => "Погулять",
-            _ => null
-        };
+        direction = ActivityDirection.All.FirstOrDefault(item =>
+            string.Equals(item.Slug, DirectionSlug, StringComparison.OrdinalIgnoreCase));
 
-        if (directionTitle is null)
+        if (direction is null)
         {
             Navigation.NotFound();
             return;
@@ -113,7 +102,7 @@
         }
 
         result = await Recommendations.FindAsync(
-            DirectionSlug,
+            direction.Slug,
             selectedIds,
             RequestContext?.RequestAborted ?? CancellationToken.None);
     }
