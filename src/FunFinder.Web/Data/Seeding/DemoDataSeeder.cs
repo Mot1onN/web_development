@@ -10,7 +10,7 @@ internal static class DemoDataSeeder
 
     public static void Seed(FunFinderDbContext db)
     {
-        if (!db.Database.GetAppliedMigrations().Any())
+        if (db.Database.GetPendingMigrations().Any())
         {
             return;
         }
@@ -21,7 +21,7 @@ internal static class DemoDataSeeder
 
     public static async Task SeedAsync(FunFinderDbContext db, CancellationToken cancellationToken)
     {
-        if (!(await db.Database.GetAppliedMigrationsAsync(cancellationToken)).Any())
+        if ((await db.Database.GetPendingMigrationsAsync(cancellationToken)).Any())
         {
             return;
         }
@@ -67,15 +67,25 @@ internal static class DemoDataSeeder
                 question = new Question { Text = sample.Prompt, SortOrder = questionIndex + 1 };
                 category.Questions.Add(question);
             }
+            question.SummaryLabel ??= sample.Label;
 
-            for (var answerIndex = 0; answerIndex < sample.Options.Length; answerIndex++)
+            var options = sample.NeutralOption is { } neutralOption
+                ? sample.Options.Append(neutralOption)
+                : sample.Options;
+            var answerOrder = 0;
+            foreach (var text in options)
             {
-                var text = sample.Options[answerIndex];
+                answerOrder++;
                 var answer = question.Answers.Where(item => item.Text == text).MinBy(item => item.Id);
                 if (answer is null)
                 {
-                    answer = new Answer { Text = text, SortOrder = answerIndex + 1 };
+                    answer = new Answer { Text = text, SortOrder = answerOrder };
                     question.Answers.Add(answer);
+                }
+
+                if (text == sample.NeutralOption)
+                {
+                    answer.IsNeutral = true;
                 }
 
                 answers.Add((sample, text), answer);

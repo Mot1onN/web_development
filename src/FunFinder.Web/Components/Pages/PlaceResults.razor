@@ -1,5 +1,4 @@
 @page "/podbor/{DirectionSlug}/results"
-@using System.Globalization
 @using FunFinder.Web.Components.Shared
 @using FunFinder.Web.Features.Recommendations
 @using FunFinder.Web.Features.Selection
@@ -10,10 +9,24 @@
 
 @if (direction is { } currentDirection && result is { } recommendation)
 {
-    <div class="results">
-        <a class="back-link" href="podbor">
-            <span aria-hidden="true">←</span> К выбору направления
-        </a>
+    var questionnaireUrl = $"podbor/{currentDirection.Slug}";
+    var isSearchResult = HasFilters && recommendation.Errors is null;
+
+    <div class="results flow-shell">
+        <nav class="flow-nav" aria-label="Навигация по подбору">
+            @if (isSearchResult)
+            {
+                <a class="flow-link" href="podbor" aria-label="К выбору направления">
+                    <span aria-hidden="true">←</span> К выбору
+                </a>
+            }
+            else
+            {
+                <a class="flow-link" href="@questionnaireUrl">
+                    <span aria-hidden="true">←</span> К направлению
+                </a>
+            }
+        </nav>
 
         <header class="results-heading">
             <h1>@Heading</h1>
@@ -34,17 +47,34 @@
         {
             <div class="message">
                 <h2>В этом направлении пока нет мест</h2>
+                @if (editAnswersUrl is { } editUrl)
+                {
+                    <div class="message-actions">
+                        <a class="button button--primary" href="@editUrl">Изменить ответы</a>
+                        <a class="button restart-link" href="@questionnaireUrl">Начать заново</a>
+                    </div>
+                }
             </div>
         }
         else
         {
-            @if (recommendation.HasAlternatives)
+            @if (recommendation.HasAlternatives && editAnswersUrl is { } editUrl)
             {
                 <div class="message">
                     <p>Точных совпадений нет. Показываем места с наибольшим числом совпадений. В карточках указано, какие ответы отличаются.</p>
+                    <div class="message-actions">
+                        <a class="button button--primary" href="@editUrl">Изменить ответы</a>
+                        <a class="button restart-link" href="@questionnaireUrl">Начать заново</a>
+                    </div>
                 </div>
             }
-            <p class="result-count">Мест найдено — @recommendation.Places.Count</p>
+            <div class="result-toolbar">
+                <p class="result-count">Мест найдено — @recommendation.Places.Count</p>
+                @if (isSearchResult && !recommendation.HasAlternatives)
+                {
+                    <a class="button restart-link" href="@questionnaireUrl">Начать заново</a>
+                }
+            </div>
             <ul class="place-list" role="list" aria-label="@Heading">
                 @foreach (var place in recommendation.Places)
                 {
@@ -61,7 +91,7 @@
     [Parameter]
     public string? DirectionSlug { get; set; }
 
-    [SupplyParameterFromQuery(Name = "answerId")]
+    [SupplyParameterFromQuery(Name = AnswerQuery.ParameterName)]
     public string[]? AnswerIds { get; set; }
 
     [CascadingParameter]
@@ -69,6 +99,7 @@
 
     private ActivityDirection? direction;
     private PlaceRecommendationResult? result;
+    private string? editAnswersUrl;
 
     private bool HasFilters => AnswerIds is { Length: > 0 };
     private string Heading => result?.HasAlternatives == true
@@ -78,6 +109,7 @@
     protected override async Task OnParametersSetAsync()
     {
         result = null;
+        editAnswersUrl = null;
         direction = ActivityDirection.All.FirstOrDefault(item =>
             string.Equals(item.Slug, DirectionSlug, StringComparison.OrdinalIgnoreCase));
 
@@ -87,21 +119,22 @@
             return;
         }
 
-        var values = AnswerIds ?? [];
-        var selectedIds = new int[values.Length];
-
-        for (var index = 0; index < values.Length; index++)
+        var selectedIds = AnswerQuery.Parse(AnswerIds);
+        if (selectedIds is null)
         {
-            if (!int.TryParse(values[index], NumberStyles.None, CultureInfo.InvariantCulture, out selectedIds[index]))
-            {
-                result = PlaceRecommendationResult.Invalid("answerIds", "В ссылке указан неверный идентификатор ответа.");
-                return;
-            }
+            result = PlaceRecommendationResult.Invalid("answerIds", "В ссылке указан неверный идентификатор ответа.");
+            return;
         }
 
         result = await Recommendations.FindAsync(
             direction.Slug,
             selectedIds,
             RequestContext?.RequestAborted ?? CancellationToken.None);
+
+        if (result.Errors is null && selectedIds.Length > 0
+            && (result.HasAlternatives || result.Places.Count == 0))
+        {
+            editAnswersUrl = AnswerQuery.AddTo($"podbor/{direction.Slug}", selectedIds);
+        }
     }
 }
