@@ -1,18 +1,25 @@
 @inherits LayoutComponentBase
+@inject NavigationManager Navigation
 
+<a class="skip-link button button--primary" href="@ContentHref" data-enhance-nav="false">Перейти к содержимому</a>
 <header class="site-header site-shell">
     <a class="brand" href="./">
         <span class="brand-mark" aria-hidden="true">✦</span>
         FunFinder
     </a>
-    <a class="header-link" href="./#napravleniya" data-enhance-nav="false">Направления <span aria-hidden="true">↘</span></a>
+    <a class="header-link" href="podbor">Направления <span aria-hidden="true">→</span></a>
 </header>
-<main class="site-content site-shell">
+<main id="main-content" class="site-content site-shell" tabindex="-1">
     @Body
 </main>
 
 <div id="blazor-error-ui" data-nosnippet>
     Произошла ошибка.
-    <a href="" class="reload">Обновить страницу</a>
+    <a href="@CurrentPage" data-enhance-nav="false" class="reload">Обновить страницу</a>
     <button type="button" class="dismiss" aria-label="Закрыть сообщение">×</button>
 </div>
+
+@code {
+    private string CurrentPage => new Uri(Navigation.Uri).GetLeftPart(UriPartial.Query);
+    private string ContentHref => CurrentPage + "#main-content";
+}

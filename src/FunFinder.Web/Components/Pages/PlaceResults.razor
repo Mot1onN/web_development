@@ -1,0 +1,119 @@
+@page "/podbor/{DirectionSlug}/results"
+@using FunFinder.Web.Components.Shared
+@using FunFinder.Web.Features.Recommendations
+@using FunFinder.Web.Features.Selection
+@inject NavigationManager Navigation
+@inject PlaceRecommendationService Recommendations
+
+<PageTitle>@Heading — FunFinder</PageTitle>
+
+@if (direction is { } currentDirection && result is { } recommendation)
+{
+    <div class="results flow-shell">
+        <nav class="flow-nav" aria-label="Навигация по подбору">
+            <a class="flow-link" href="@($"podbor/{currentDirection.Slug}")">
+                <span aria-hidden="true">←</span> К направлению
+            </a>
+        </nav>
+
+        <header class="results-heading">
+            <h1>@Heading</h1>
+            <p>«@currentDirection.Title» · Челябинск</p>
+        </header>
+
+        @if (recommendation.Errors is { } errors)
+        {
+            <div class="message">
+                <h2>Не удалось выполнить подбор</h2>
+                @foreach (var message in errors.Values.SelectMany(messages => messages))
+                {
+                    <p>@message</p>
+                }
+            </div>
+        }
+        else if (recommendation.Places.Count == 0)
+        {
+            <div class="message">
+                <h2>В этом направлении пока нет мест</h2>
+                @if (editAnswersUrl is { } editUrl)
+                {
+                    <a class="button button--primary message-action" href="@editUrl">Изменить ответы</a>
+                }
+            </div>
+        }
+        else
+        {
+            @if (recommendation.HasAlternatives)
+            {
+                <div class="message">
+                    <p>Точных совпадений нет. Показываем места с наибольшим числом совпадений. В карточках указано, какие ответы отличаются.</p>
+                    @if (editAnswersUrl is { } editUrl)
+                    {
+                        <a class="button button--primary message-action" href="@editUrl">Изменить ответы</a>
+                    }
+                </div>
+            }
+            <p class="result-count">Мест найдено — @recommendation.Places.Count</p>
+            <ul class="place-list" role="list" aria-label="@Heading">
+                @foreach (var place in recommendation.Places)
+                {
+                    <li @key="place.Id">
+                        <PlaceCard Place="place" />
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+}
+
+@code {
+    [Parameter]
+    public string? DirectionSlug { get; set; }
+
+    [SupplyParameterFromQuery(Name = AnswerQuery.ParameterName)]
+    public string[]? AnswerIds { get; set; }
+
+    [CascadingParameter]
+    private HttpContext? RequestContext { get; set; }
+
+    private ActivityDirection? direction;
+    private PlaceRecommendationResult? result;
+    private string? editAnswersUrl;
+
+    private bool HasFilters => AnswerIds is { Length: > 0 };
+    private string Heading => result?.HasAlternatives == true
+        ? "Ближайшие варианты"
+        : HasFilters ? "Подходящие места" : "Все места";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        result = null;
+        editAnswersUrl = null;
+        direction = ActivityDirection.All.FirstOrDefault(item =>
+            string.Equals(item.Slug, DirectionSlug, StringComparison.OrdinalIgnoreCase));
+
+        if (direction is null)
+        {
+            Navigation.NotFound();
+            return;
+        }
+
+        var selectedIds = AnswerQuery.Parse(AnswerIds);
+        if (selectedIds is null)
+        {
+            result = PlaceRecommendationResult.Invalid("answerIds", "В ссылке указан неверный идентификатор ответа.");
+            return;
+        }
+
+        result = await Recommendations.FindAsync(
+            direction.Slug,
+            selectedIds,
+            RequestContext?.RequestAborted ?? CancellationToken.None);
+
+        if (result.Errors is null && selectedIds.Length > 0
+            && (result.HasAlternatives || result.Places.Count == 0))
+        {
+            editAnswersUrl = AnswerQuery.AddTo($"podbor/{direction.Slug}", selectedIds);
+        }
+    }
+}

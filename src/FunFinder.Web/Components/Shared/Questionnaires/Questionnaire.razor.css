@@ -1,44 +1,14 @@
-.questionnaire {
-    max-width: 46rem;
-    margin-inline: auto;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: clamp(1.1rem, 3vw, 1.75rem);
-    background: var(--surface);
-}
-
-.questionnaire-header,
 .questionnaire-body {
-    padding: clamp(1.25rem, 4vw, 2.25rem);
-}
-
-.questionnaire-header {
-    background: var(--pine);
-    color: var(--lime);
-}
-
-h1,
-h2,
-.questionnaire-header p {
-    margin: 0;
-}
-
-h1 {
-    font-size: clamp(2rem, 5vw, 3.25rem);
-    line-height: 1.1;
-    letter-spacing: -.055em;
-}
-
-.questionnaire-header p {
-    margin-top: .45rem;
-    color: #d4dfd4;
+    padding: var(--flow-padding);
 }
 
 h2 {
-    margin-bottom: 1rem;
+    margin: 0 0 1rem;
     font-size: clamp(1.35rem, 3.4vw, 1.85rem);
     line-height: 1.2;
     letter-spacing: -.035em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
     scroll-margin-block-start: 1rem;
 }
 
@@ -52,9 +22,32 @@ h2 {
 }
 
 progress {
+    display: block;
     width: 100%;
     height: .5rem;
-    accent-color: #548064;
+    appearance: none;
+    overflow: hidden;
+    border: 0;
+    border-radius: 1rem;
+    background: #e6ecdf;
+}
+
+progress::-webkit-progress-bar {
+    background: #e6ecdf;
+}
+
+progress::-webkit-progress-value {
+    background: #42775b;
+}
+
+progress::-moz-progress-bar {
+    background: #42775b;
+}
+
+@media (forced-colors: active) {
+    progress {
+        appearance: auto;
+    }
 }
 
 fieldset {
@@ -76,6 +69,7 @@ fieldset {
     border: 1px solid var(--line);
     border-radius: .7rem;
     cursor: pointer;
+    overflow-wrap: anywhere;
 }
 
 .option:hover {
@@ -83,14 +77,25 @@ fieldset {
 }
 
 .option:has(input:checked) {
-    border-color: #548064;
+    border-color: var(--focus);
     background: #edf4df;
+}
+
+.option:has(input:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
 }
 
 .option input {
     flex: none;
+    inline-size: 1.05rem;
+    block-size: 1.05rem;
     margin: 0;
-    accent-color: #2d674d;
+    accent-color: var(--focus);
+}
+
+.option input:focus-visible {
+    outline: none;
 }
 
 .actions {
@@ -101,11 +106,14 @@ fieldset {
     margin-top: 1.4rem;
 }
 
-.actions button {
+.actions .button {
+    min-inline-size: 0;
     border: 1px solid transparent;
     font: inherit;
     font-weight: 700;
     cursor: pointer;
+    overflow-wrap: anywhere;
+    text-align: center;
 }
 
 .actions .secondary {
@@ -122,15 +130,29 @@ fieldset {
     margin-inline-start: auto;
 }
 
-.actions .next:focus-visible {
-    outline-color: #2d674d;
-}
-
 .actions button:disabled {
     border-color: var(--line);
     background: #eef1e9;
     color: var(--muted);
     cursor: default;
+}
+
+.review-actions {
+    justify-content: flex-start;
+}
+
+.review-actions .button {
+    flex: 1 1 auto;
+}
+
+@media (max-width: 36rem) {
+    .actions .next {
+        flex: 1 1 8rem;
+    }
+
+    .review-actions .button {
+        flex-basis: 100%;
+    }
 }
 
 .answers {
@@ -143,6 +165,7 @@ fieldset {
     gap: .2rem .75rem;
     padding: .6rem 0;
     border-bottom: 1px solid var(--line);
+    overflow-wrap: anywhere;
 }
 
 .answers dt {
@@ -152,4 +175,33 @@ fieldset {
 .answers dd {
     margin: 0;
     font-weight: 650;
+}
+
+.answer-value {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem .75rem;
+}
+
+.answer-text {
+    flex: 1 1 8rem;
+    min-width: 0;
+}
+
+.answer-edit {
+    min-height: 2.75rem;
+    margin-inline-start: auto;
+    padding: .35rem .65rem;
+    border: 1px solid var(--line);
+    border-radius: .55rem;
+    background: transparent;
+    color: var(--focus);
+    font: inherit;
+    font-size: .875rem;
+    cursor: pointer;
+}
+
+.answer-edit:hover:not(:disabled) {
+    background: #f1f4ea;
 }

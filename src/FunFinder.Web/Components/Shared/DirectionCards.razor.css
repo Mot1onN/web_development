@@ -1,62 +1,41 @@
 .direction-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(.75rem, 2vw, 1.25rem);
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(.55rem, 1.5vw, 1.1rem);
     list-style: none;
     margin: 0;
     padding: 0;
 }
 
 .direction-card {
-    position: relative;
-    min-width: 0;
-    padding: clamp(1.125rem, 2.6vw, 1.625rem);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "icon copy arrow";
+    align-items: center;
+    gap: .75rem;
+    height: 100%;
+    padding: clamp(.85rem, 2.2vw, 1.45rem);
     border: 1px solid var(--line);
-    border-radius: 1.25rem;
+    border-radius: 1.1rem;
     background: var(--surface);
+    overflow-wrap: anywhere;
+    text-decoration: none;
 }
 
 .direction-card:hover,
-.direction-card:focus-within {
+.direction-card:focus-visible {
     border-color: #5e816a;
     background: #f9fbf2;
 }
 
-.direction-card[data-selected="true"] {
-    border-color: #41684a;
-    background: #edf5dc;
-    box-shadow: inset 0 0 0 1px #41684a;
+.direction-copy {
+    grid-area: copy;
 }
 
-.direction-link {
-    text-decoration: none;
-}
-
-.direction-link::after {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    content: "";
-}
-
-.direction-indicator {
-    position: absolute;
-    inset-block-start: clamp(1.125rem, 2.6vw, 1.625rem);
-    inset-inline-end: clamp(1.125rem, 2.6vw, 1.625rem);
-    display: grid;
-    place-items: center;
-    inline-size: 2rem;
-    block-size: 2rem;
-    border-radius: 50%;
-    color: #41684a;
-    background: #eff3e7;
+.direction-arrow {
+    grid-area: arrow;
+    color: var(--muted);
     font-size: 1.2rem;
-    line-height: 1;
-}
-
-[data-selected="true"] .direction-indicator {
-    color: white;
-    background: #41684a;
 }
 
 .direction-card--food {
@@ -75,19 +54,21 @@
 }
 
 .direction-icon {
+    grid-area: icon;
     display: grid;
     place-items: center;
-    inline-size: 2.9rem;
-    block-size: 2.9rem;
+    inline-size: clamp(2.25rem, 5vw, 2.9rem);
+    block-size: clamp(2.25rem, 5vw, 2.9rem);
     border-radius: .9rem;
     background: var(--icon-bg);
     color: var(--icon-ink);
     font: 1.45rem/1 "Segoe UI Symbol", system-ui, sans-serif;
 }
 
-h3 {
-    margin: .95rem 0 .3rem;
-    font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+.direction-title {
+    display: block;
+    margin: 0 0 .25rem;
+    font-size: clamp(1.05rem, 2vw, 1.4rem);
     line-height: 1.2;
     letter-spacing: -.025em;
 }
@@ -95,10 +76,18 @@ h3 {
 p {
     margin: 0;
     color: var(--muted);
+    font-size: clamp(.875rem, 1.5vw, 1rem);
 }
 
-@media (max-width: 44rem) {
+@media (min-width: 42rem) {
     .direction-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .direction-card {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "icon arrow" "copy copy";
+        grid-template-rows: auto 1fr;
+        align-items: start;
     }
 }

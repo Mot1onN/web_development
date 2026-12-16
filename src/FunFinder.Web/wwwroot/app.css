@@ -5,6 +5,10 @@
     --lime: #dcf483;
     --line: #d8ded2;
     --surface: #fffefa;
+    --focus: #2d674d;
+    --flow-radius: clamp(1.1rem, 3vw, 1.75rem);
+    --flow-padding: clamp(1.1rem, 4vw, 2.25rem);
+    --flow-title: clamp(1.85rem, 5vw, 3.25rem);
     color: var(--ink);
     background: #f7f7ef;
     font: 1rem/1.5 system-ui, sans-serif;
@@ -25,16 +29,29 @@ a {
 }
 
 :where(a, button, input, select, textarea):focus-visible {
-    outline: 2px solid #2d674d;
+    outline: 2px solid var(--focus);
     outline-offset: 4px;
 }
 
-h1[tabindex="-1"]:focus {
+:where(main, h1, h2)[tabindex="-1"]:focus {
     outline: none;
 }
 
+.skip-link {
+    position: fixed;
+    z-index: 20;
+    inset-block-start: .5rem;
+    inset-inline-start: 1rem;
+    max-inline-size: calc(100% - 2rem);
+    transform: translateY(calc(-100% - 1rem));
+}
+
+.skip-link:focus {
+    transform: none;
+}
+
 .site-shell {
-    width: min(100% - 2 * clamp(1rem, 5vw, 3rem), 73rem);
+    width: min(100% - 2 * clamp(1rem, 4vw, 3rem), 73rem);
     margin-inline: auto;
 }
 
@@ -42,13 +59,19 @@ h1[tabindex="-1"]:focus {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 4.65rem;
-    gap: .55rem;
+    flex-wrap: wrap;
+    min-height: clamp(4rem, 9vw, 4.65rem);
+    gap: 0 .75rem;
+}
+
+.brand,
+.header-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.75rem;
 }
 
 .brand {
-    display: inline-flex;
-    align-items: center;
     gap: .55rem;
     font-size: 1.3rem;
     font-weight: 780;
@@ -58,6 +81,7 @@ h1[tabindex="-1"]:focus {
 
 .brand-mark {
     display: grid;
+    flex: none;
     place-items: center;
     width: 2rem;
     height: 2rem;
@@ -68,7 +92,7 @@ h1[tabindex="-1"]:focus {
 }
 
 .header-link {
-    padding-block: .55rem;
+    gap: .35rem;
     font-size: .9rem;
     font-weight: 650;
     text-decoration: none;
@@ -79,12 +103,37 @@ h1[tabindex="-1"]:focus {
     text-underline-offset: .2em;
 }
 
-.header-link span {
-    margin-inline-start: .18rem;
+.site-content {
+    scroll-margin-block-start: .75rem;
+    padding-block: .5rem clamp(2rem, 5vw, 4rem);
 }
 
-.site-content {
-    padding-block: .5rem clamp(2rem, 5vw, 4rem);
+.flow-shell {
+    max-inline-size: 50rem;
+    margin-inline: auto;
+}
+
+.flow-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 .9rem;
+    margin-block-end: .65rem;
+}
+
+.flow-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    min-block-size: 2.75rem;
+    color: var(--muted);
+    font-weight: 650;
+    text-underline-offset: .2em;
+}
+
+.flow-link--secondary {
+    color: var(--pine);
 }
 
 .button {
@@ -109,5 +158,5 @@ h1[tabindex="-1"]:focus {
 }
 
 .button--primary:focus-visible {
-    outline-color: #fff;
+    outline-color: var(--focus);
 }
