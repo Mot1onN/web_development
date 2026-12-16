@@ -5,3 +5,7 @@
 # Local IDE settings
 .vs/
 *.user
+
+# Local SQLite database and sidecar files
+funfinder.db
+funfinder.db-*
