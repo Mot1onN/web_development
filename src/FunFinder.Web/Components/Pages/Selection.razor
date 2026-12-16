@@ -1,5 +1,6 @@
 @page "/podbor/{DirectionSlug?}"
 @using FunFinder.Web.Components.Shared
+@using FunFinder.Web.Features.Entertainment
 @using FunFinder.Web.Features.Food
 @using FunFinder.Web.Features.Selection
 @inject NavigationManager Navigation
@@ -7,7 +8,12 @@
 <PageTitle>@(selectedDirection is null ? "Выбор направления — FunFinder" : $"{selectedDirection.Title} — FunFinder")</PageTitle>
 
 <div class="selection">
-    @if (selectedDirection?.Slug == "food")
+    @if (selectedDirection?.Slug == "fun")
+    {
+        <a class="back-link" href="podbor"><span aria-hidden="true">←</span> К выбору направления</a>
+        <EntertainmentQuestionnaire />
+    }
+    else if (selectedDirection?.Slug == "food")
     {
         <a class="back-link" href="podbor"><span aria-hidden="true">←</span> К выбору направления</a>
         <FoodQuestionnaire />
