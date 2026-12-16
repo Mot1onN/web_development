@@ -2,33 +2,33 @@ namespace FunFinder.Web.Data.Seeding;
 
 internal static class DemoCatalog
 {
-    private static readonly QuestionSample District = new("В каком районе удобно встретиться?",
+    private static readonly QuestionSample District = new("Район", "В каком районе удобно встретиться?",
         ["Калининский", "Курчатовский", "Ленинский", "Металлургический", "Советский",
-         "Тракторозаводский", "Центральный", "Любой район"]);
-    private static readonly QuestionSample Company = new("С кем идёте?",
-        ["Один или одна", "Вдвоём", "С друзьями", "С семьёй", "Неважно"]);
+         "Тракторозаводский", "Центральный"], NeutralOption: "Любой район");
+    private static readonly QuestionSample Company = new("Компания", "С кем идёте?",
+        ["Один или одна", "Вдвоём", "С друзьями", "С семьёй"], NeutralOption: "Неважно");
 
-    private static readonly QuestionSample Venue = new("Какое заведение предпочитаете?",
-        ["Кафе", "Ресторан", "Кофейня", "Фастфуд", "Неважно"]);
-    private static readonly QuestionSample Cuisine = new("Какую кухню хочется попробовать?",
-        ["Русская", "Итальянская", "Грузинская", "Азиатская", "Неважно"]);
-    private static readonly QuestionSample FoodBudget = new("Какой бюджет на человека?",
-        ["До 1 000 ₽", "До 1 500 ₽", "До 2 500 ₽", "Без ограничений"]);
+    private static readonly QuestionSample Venue = new("Тип заведения", "Какое заведение предпочитаете?",
+        ["Кафе", "Ресторан", "Кофейня", "Фастфуд"], NeutralOption: "Неважно");
+    private static readonly QuestionSample Cuisine = new("Кухня", "Какую кухню хочется попробовать?",
+        ["Русская", "Итальянская", "Грузинская", "Азиатская"], NeutralOption: "Неважно");
+    private static readonly QuestionSample FoodBudget = new("Бюджет", "Какой бюджет на человека?",
+        ["До 1 000 ₽", "До 1 500 ₽", "До 2 500 ₽"], NeutralOption: "Без ограничений");
 
-    private static readonly QuestionSample Activity = new("Чем хотите заняться?",
-        ["Боулинг", "Картинг", "Бильярд", "Кино", "Квест", "Любой вариант"]);
-    private static readonly QuestionSample GroupSize = new("Сколько человек пойдёт?",
+    private static readonly QuestionSample Activity = new("Тип развлечения", "Чем хотите заняться?",
+        ["Боулинг", "Картинг", "Бильярд", "Кино", "Квест"], NeutralOption: "Любой вариант");
+    private static readonly QuestionSample GroupSize = new("Количество человек", "Сколько человек пойдёт?",
         ["Один человек", "Двое", "3–4 человека", "5 и больше"]);
-    private static readonly QuestionSample EntertainmentBudget = new("Какой бюджет на человека?",
-        ["До 500 ₽", "До 1 000 ₽", "До 1 500 ₽", "До 2 500 ₽", "Без ограничений"]);
-    private static readonly QuestionSample Time = new("В какое время дня вам удобно?",
-        ["Утром", "Днём", "Вечером", "В любое время"]);
+    private static readonly QuestionSample EntertainmentBudget = new("Бюджет на человека", "Какой бюджет на человека?",
+        ["До 500 ₽", "До 1 000 ₽", "До 1 500 ₽", "До 2 500 ₽"], NeutralOption: "Без ограничений");
+    private static readonly QuestionSample Time = new("Время", "В какое время дня вам удобно?",
+        ["Утром", "Днём", "Вечером"], NeutralOption: "В любое время");
 
-    private static readonly QuestionSample WalkPlace = new("Где хочется погулять?",
-        ["Парк или сквер", "Набережная", "Центр города", "Природа за городом", "Неважно"]);
-    private static readonly QuestionSample WalkFormat = new("Какой формат прогулки подходит?",
-        ["Спокойная прогулка", "Активная (велосипед, ролики)", "Познавательная", "Неважно"]);
-    private static readonly QuestionSample WalkDuration = new("Сколько времени есть?",
+    private static readonly QuestionSample WalkPlace = new("Тип места", "Где хочется погулять?",
+        ["Парк или сквер", "Набережная", "Центр города", "Природа за городом"], NeutralOption: "Неважно");
+    private static readonly QuestionSample WalkFormat = new("Формат", "Какой формат прогулки подходит?",
+        ["Спокойная прогулка", "Активная (велосипед, ролики)", "Познавательная"], NeutralOption: "Неважно");
+    private static readonly QuestionSample WalkDuration = new("Длительность", "Сколько времени есть?",
         ["До часа", "1–2 часа", "Полдня", "Целый день"]);
 
     public static readonly CategorySample[] Categories =
@@ -130,7 +130,7 @@ internal static class DemoCatalog
     ];
 
     internal sealed record CategorySample(string Slug, QuestionSample[] Questions, PlaceSample[] Places);
-    internal sealed record QuestionSample(string Prompt, string[] Options);
+    internal sealed record QuestionSample(string Label, string Prompt, string[] Options, string? NeutralOption = null);
     internal sealed record PlaceSample(int Number, string Name, string Description, AnswerGroup[] Matches);
     internal sealed record AnswerGroup(QuestionSample Question, string[] Options);
 }

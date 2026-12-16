@@ -42,28 +42,10 @@ h1 {
     text-wrap: balance;
 }
 
-h1 span {
-    color: var(--lime);
-}
-
 p {
     margin: .85rem 0 0;
     color: #d4dfd4;
     font-size: clamp(1rem, 2vw, 1.1rem);
-}
-
-.reset-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    margin-block-start: .45rem;
-    color: var(--lime);
-    font-weight: 700;
-    text-underline-offset: .2em;
-}
-
-.reset-link:focus-visible {
-    outline-color: var(--lime);
 }
 
 .selection-options {

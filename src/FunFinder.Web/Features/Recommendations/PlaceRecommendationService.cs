@@ -1,4 +1,5 @@
 using FunFinder.Web.Data;
+using FunFinder.Web.Features.Selection;
 using Microsoft.EntityFrameworkCore;
 
 namespace FunFinder.Web.Features.Recommendations;
@@ -20,12 +21,7 @@ internal sealed class PlaceRecommendationService(IDbContextFactory<FunFinderDbCo
             return PlaceRecommendationResult.Invalid("answerIds", "Укажите массив положительных идентификаторов ответов.");
         }
 
-        var slug = categorySlug.Trim().ToLowerInvariant();
-        if (slug == "fun")
-        {
-            slug = "entertainment";
-        }
-
+        var slug = ActivityDirection.NormalizeCategorySlug(categorySlug);
         await using var db = await contextFactory.CreateDbContextAsync(cancellationToken);
         var category = await db.Categories
             .Where(item => item.Slug == slug)
@@ -47,7 +43,8 @@ internal sealed class PlaceRecommendationService(IDbContextFactory<FunFinderDbCo
                 .OrderBy(answer => answer.Question.SortOrder)
                 .ThenBy(answer => answer.QuestionId)
                 .Select(answer => new SelectedAnswer(
-                    answer.Id, answer.QuestionId, answer.Question.Text, answer.Text))
+                    answer.Id, answer.QuestionId, answer.IsNeutral,
+                    answer.Question.SummaryLabel, answer.Question.Text, answer.Text))
                 .ToArrayAsync(cancellationToken);
 
             if (selections.Length != selectedIds.Length)
@@ -60,7 +57,7 @@ internal sealed class PlaceRecommendationService(IDbContextFactory<FunFinderDbCo
                 return PlaceRecommendationResult.Invalid("answerIds", "Укажите только один ответ на каждый вопрос.");
             }
 
-            filters = selections;
+            filters = selections.Where(answer => !answer.IsNeutral).ToArray();
         }
 
         var filterIds = filters.Select(answer => answer.Id).ToArray();
@@ -95,11 +92,12 @@ internal sealed class PlaceRecommendationService(IDbContextFactory<FunFinderDbCo
             UnmatchedAnswers = filters
                 .Where(answer => !candidate.MatchingIds.Contains(answer.Id))
                 .Select(answer => new UnmatchedAnswer(
-                    answer.Prompt, answer.Text))
+                    string.IsNullOrWhiteSpace(answer.Label) ? answer.Prompt : answer.Label,
+                    answer.Text))
                 .ToArray()
         }).ToArray());
     }
 
     private sealed record SelectedAnswer(
-        int Id, int QuestionId, string Prompt, string Text);
+        int Id, int QuestionId, bool IsNeutral, string? Label, string Prompt, string Text);
 }

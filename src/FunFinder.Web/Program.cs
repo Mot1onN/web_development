@@ -2,6 +2,7 @@ using FunFinder.Web.Components;
 using FunFinder.Web.Data;
 using FunFinder.Web.Data.Seeding;
 using FunFinder.Web.Features.Recommendations;
+using FunFinder.Web.Features.Selection;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,6 +16,7 @@ builder.Services.AddDbContextFactory<FunFinderDbContext>(options =>
         .UseAsyncSeeding((context, _, cancellationToken) =>
             DemoDataSeeder.SeedAsync((FunFinderDbContext)context, cancellationToken)));
 builder.Services.AddScoped<PlaceRecommendationService>();
+builder.Services.AddScoped<QuestionnaireService>();
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
