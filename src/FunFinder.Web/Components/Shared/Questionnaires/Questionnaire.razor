@@ -1,0 +1,122 @@
+<section class="questionnaire" aria-labelledby="@TitleId">
+    <header class="questionnaire-header">
+        <h1 id="@TitleId">@Title</h1>
+        <p>@Description</p>
+    </header>
+
+    <div class="questionnaire-body">
+        @if (step < Questions.Count)
+        {
+            var currentStep = step;
+            var question = Questions[currentStep];
+
+            <div class="progress">
+                <span>Вопрос @(currentStep + 1) из @Questions.Count</span>
+                <progress value="@(currentStep + 1)" max="@Questions.Count" aria-label="Шаг анкеты"></progress>
+            </div>
+
+            <h2 @ref="stepHeading" id="@QuestionId" tabindex="-1">@question.Prompt</h2>
+
+            <form @key="question" @onsubmit="() => Next(currentStep)" @onsubmit:preventDefault>
+                <fieldset aria-labelledby="@QuestionId" disabled="@(!RendererInfo.IsInteractive)">
+                    @foreach (var option in question.Options)
+                    {
+                        <label class="option">
+                            <input type="radio" name="@AnswerName" value="@option"
+                                   checked="@(answers[currentStep] == option)"
+                                   @onchange="() => answers[currentStep] = option" />
+                            <span>@option</span>
+                        </label>
+                    }
+                </fieldset>
+
+                <div class="actions">
+                    @if (currentStep > 0)
+                    {
+                        <button class="button secondary" type="button" @onclick="() => MoveTo(currentStep - 1)">Назад</button>
+                    }
+                    <button class="button button--primary next" type="submit"
+                            disabled="@(!RendererInfo.IsInteractive || answers[currentStep] is null)">
+                        @(currentStep == Questions.Count - 1 ? "Проверить ответы" : "Далее")
+                    </button>
+                </div>
+            </form>
+        }
+        else
+        {
+            <h2 @ref="stepHeading" tabindex="-1">Ваши ответы</h2>
+            <dl class="answers">
+                @for (var index = 0; index < Questions.Count; index++)
+                {
+                    <div>
+                        <dt>@Questions[index].Label</dt>
+                        <dd>@answers[index]</dd>
+                    </div>
+                }
+            </dl>
+            <div class="actions">
+                <button class="button secondary" type="button" @onclick="Restart">Начать заново</button>
+                <button class="button button--primary next" type="button" @onclick="() => MoveTo(0)">Изменить ответы</button>
+            </div>
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public string IdPrefix { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public string Description { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<Question> Questions { get; set; } = [];
+
+    private string TitleId => $"{IdPrefix}-title";
+    private string QuestionId => $"{IdPrefix}-question";
+    private string AnswerName => $"{IdPrefix}-answer";
+
+    private string?[] answers = [];
+    private ElementReference stepHeading;
+    private int step;
+    private bool focusHeading;
+
+    protected override void OnInitialized()
+    {
+        answers = new string?[Questions.Count];
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusHeading)
+        {
+            focusHeading = false;
+            await stepHeading.FocusAsync();
+        }
+    }
+
+    private void Next(int currentStep)
+    {
+        if (step == currentStep && answers[currentStep] is not null)
+        {
+            MoveTo(currentStep + 1);
+        }
+    }
+
+    private void Restart()
+    {
+        Array.Clear(answers);
+        MoveTo(0);
+    }
+
+    private void MoveTo(int nextStep)
+    {
+        step = nextStep;
+        focusHeading = true;
+    }
+
+    public sealed record Question(string Label, string Prompt, string[] Options);
+}
