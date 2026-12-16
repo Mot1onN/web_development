@@ -7,7 +7,7 @@
 <PageTitle>@(selectedDirection is null ? "Выбор направления — FunFinder" : $"{selectedDirection.Title} — FunFinder")</PageTitle>
 
 <div class="selection">
-    <div class="selection-navigation">
+    <nav class="selection-navigation" aria-label="Навигация по подбору">
         @if (selectedDirection is { } direction)
         {
             <a class="back-link" href="podbor"><span aria-hidden="true">←</span> К выбору направления</a>
@@ -17,7 +17,7 @@
         {
             <a class="back-link" href="./"><span aria-hidden="true">←</span> На главную</a>
         }
-    </div>
+    </nav>
 
     @if (selectedDirection is { } questionnaireDirection)
     {
