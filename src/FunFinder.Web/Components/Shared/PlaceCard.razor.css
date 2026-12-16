@@ -1,0 +1,61 @@
+.place-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    height: 100%;
+    padding: clamp(1.05rem, 3vw, 1.35rem);
+    border: 1px solid #d8ded2;
+    border-radius: 1.15rem;
+    background: #fffdf8;
+    overflow-wrap: anywhere;
+}
+
+.category {
+    margin: 0 0 .4rem;
+    color: #465d52;
+    font-size: .875rem;
+    font-weight: 650;
+}
+
+h2 {
+    margin: 0;
+    color: #18382e;
+    font-size: clamp(1.2rem, 3vw, 1.5rem);
+    line-height: 1.2;
+    letter-spacing: -.025em;
+}
+
+.description {
+    margin: .55rem 0 0;
+    color: #465d52;
+}
+
+.differences-title {
+    margin: .85rem 0 .25rem;
+    color: #18382e;
+    font-weight: 650;
+}
+
+.differences {
+    margin: 0;
+    padding-inline-start: 1.15rem;
+    color: #465d52;
+}
+
+.location {
+    display: grid;
+    gap: .16rem;
+    margin: auto 0 0;
+    padding-block-start: .75rem;
+    border-block-start: 1px solid #d8ded2;
+}
+
+dt {
+    color: #465d52;
+    font-size: .8125rem;
+    font-weight: 650;
+}
+
+dd {
+    margin: 0;
+}
