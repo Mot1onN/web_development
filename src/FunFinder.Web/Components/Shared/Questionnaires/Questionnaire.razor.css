@@ -1,15 +1,13 @@
 .questionnaire {
-    max-width: 46rem;
-    margin-inline: auto;
     overflow: hidden;
     border: 1px solid var(--line);
-    border-radius: clamp(1.1rem, 3vw, 1.75rem);
+    border-radius: var(--flow-radius);
     background: var(--surface);
 }
 
 .questionnaire-header,
 .questionnaire-body {
-    padding: clamp(1.25rem, 4vw, 2.25rem);
+    padding: var(--flow-padding);
 }
 
 .questionnaire-header {
@@ -24,9 +22,10 @@ h2,
 }
 
 h1 {
-    font-size: clamp(2rem, 5vw, 3.25rem);
+    font-size: var(--flow-title);
     line-height: 1.1;
     letter-spacing: -.055em;
+    overflow-wrap: anywhere;
 }
 
 .questionnaire-header p {
@@ -39,6 +38,8 @@ h2 {
     font-size: clamp(1.35rem, 3.4vw, 1.85rem);
     line-height: 1.2;
     letter-spacing: -.035em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
     scroll-margin-block-start: 1rem;
 }
 
@@ -52,9 +53,32 @@ h2 {
 }
 
 progress {
+    display: block;
     width: 100%;
     height: .5rem;
-    accent-color: #548064;
+    appearance: none;
+    overflow: hidden;
+    border: 0;
+    border-radius: 1rem;
+    background: #e6ecdf;
+}
+
+progress::-webkit-progress-bar {
+    background: #e6ecdf;
+}
+
+progress::-webkit-progress-value {
+    background: #42775b;
+}
+
+progress::-moz-progress-bar {
+    background: #42775b;
+}
+
+@media (forced-colors: active) {
+    progress {
+        appearance: auto;
+    }
 }
 
 fieldset {
@@ -76,6 +100,7 @@ fieldset {
     border: 1px solid var(--line);
     border-radius: .7rem;
     cursor: pointer;
+    overflow-wrap: anywhere;
 }
 
 .option:hover {
@@ -83,14 +108,25 @@ fieldset {
 }
 
 .option:has(input:checked) {
-    border-color: #548064;
+    border-color: var(--focus);
     background: #edf4df;
+}
+
+.option:has(input:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
 }
 
 .option input {
     flex: none;
+    inline-size: 1.05rem;
+    block-size: 1.05rem;
     margin: 0;
-    accent-color: #2d674d;
+    accent-color: var(--focus);
+}
+
+.option input:focus-visible {
+    outline: none;
 }
 
 .actions {
@@ -102,10 +138,13 @@ fieldset {
 }
 
 .actions .button {
+    min-inline-size: 0;
     border: 1px solid transparent;
     font: inherit;
     font-weight: 700;
     cursor: pointer;
+    overflow-wrap: anywhere;
+    text-align: center;
 }
 
 .actions .secondary {
@@ -120,10 +159,6 @@ fieldset {
 
 .actions .next {
     margin-inline-start: auto;
-}
-
-.actions .button--primary:focus-visible {
-    outline-color: #2d674d;
 }
 
 .actions button:disabled {
@@ -142,6 +177,10 @@ fieldset {
 }
 
 @media (max-width: 36rem) {
+    .actions .next {
+        flex: 1 1 8rem;
+    }
+
     .review-actions .button {
         flex-basis: 100%;
     }
@@ -157,6 +196,7 @@ fieldset {
     gap: .2rem .75rem;
     padding: .6rem 0;
     border-bottom: 1px solid var(--line);
+    overflow-wrap: anywhere;
 }
 
 .answers dt {

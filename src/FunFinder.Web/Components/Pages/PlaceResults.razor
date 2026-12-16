@@ -10,10 +10,12 @@
 
 @if (direction is { } currentDirection && result is { } recommendation)
 {
-    <div class="results">
-        <a class="back-link" href="podbor">
-            <span aria-hidden="true">←</span> К выбору направления
-        </a>
+    <div class="results flow-shell">
+        <nav class="flow-nav" aria-label="Навигация по подбору">
+            <a class="flow-link" href="podbor" aria-label="К выбору направления">
+                <span aria-hidden="true">←</span> К выбору
+            </a>
+        </nav>
 
         <header class="results-heading">
             <h1>@Heading</h1>

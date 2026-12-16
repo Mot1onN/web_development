@@ -26,6 +26,7 @@ h2 {
 }
 
 .description {
+    max-inline-size: 58ch;
     margin: .55rem 0 0;
     color: var(--muted);
 }
