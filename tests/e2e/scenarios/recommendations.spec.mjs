@@ -38,6 +38,14 @@ async function showResults(page, direction, heading = "Подходящие ме
     await expect(page.getByRole("heading", { name: heading, level: 1, exact: true })).toBeVisible();
 }
 
+async function expectFreshQuestionnaire(page, direction, firstOption) {
+    await expect(page).toHaveURL(new RegExp(`/podbor/${direction.slug}$`));
+    await expect(page.getByText("Вопрос 1 из 5", { exact: true })).toBeVisible();
+    await expect(radio(page, firstOption)).toBeEnabled();
+    await expect(page.locator("input:checked")).toHaveCount(0);
+    await expect(button(page, "Далее")).toBeDisabled();
+}
+
 test("Из главной можно открыть направление и его каталог", async ({ page }, testInfo) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Куда пойти в Челябинске?");
@@ -58,6 +66,7 @@ test("Из главной можно открыть направление и е
     const cards = page.getByRole("list", { name: "Все места", exact: true }).getByRole("article");
     await expect(cards).toHaveCount(7);
     await expect(cards.getByText(walk.title, { exact: true })).toHaveCount(7);
+    await expect(page.getByRole("link", { name: "Начать заново", exact: true })).toHaveCount(0);
 });
 
 test("История браузера восстанавливает выбранное направление", async ({ page }) => {
@@ -103,7 +112,9 @@ for (const { direction, answers, name, address } of [
         expect(answerIds).toHaveLength(5);
         const response = await request.post("/api/recommendations", { data: { categorySlug: direction.slug, answerIds } });
         expect(response.status()).toBe(200);
-        expect(await response.json()).toMatchObject([{ name, address, category: direction.title }]);
+        const places = await response.json();
+        expect(places).toMatchObject([{ name, address, category: direction.title }]);
+        expect(places[0]).not.toHaveProperty("unmatchedAnswers");
 
         const newTab = await context.newPage();
         await newTab.goto(resultsUrl.href);
@@ -149,7 +160,28 @@ test("Сброс на экране проверки очищает предыд�
     await expect(button(page, "Далее")).toBeDisabled();
 });
 
-test("Ближайшие варианты показывают отличия и позволяют вернуться к направлению", async ({ page, request }) => {
+test("После успешного подбора можно сбросить анкету и получить новую выдачу", async ({ page }) => {
+    await openQuestionnaire(page, fun);
+    await finishQuestions(page, bowlingAnswers);
+    await showResults(page, fun);
+    await expect(page.getByRole("article", { name: "Боулинг «Кегли у маяка»", exact: true })).toBeVisible();
+    const previousIds = new Set(new URL(page.url()).searchParams.getAll("answerId"));
+    await expect.poll(() => page.evaluate(() =>
+        document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+
+    await page.getByRole("link", { name: "Начать заново", exact: true }).click();
+    await expectFreshQuestionnaire(page, fun, "Боулинг");
+    const newAnswers = ["Кино", "Один человек", "До 500 ₽", "Утром", "Курчатовский"];
+    await finishQuestions(page, newAnswers);
+    await showResults(page, fun);
+    await expect(page.getByRole("article")).toHaveCount(1);
+    await expect(page.getByRole("article", { name: "Кинотеатр «Лунный кадр»", exact: true })).toBeVisible();
+    const newIds = new URL(page.url()).searchParams.getAll("answerId");
+    expect(newIds).toHaveLength(5);
+    expect(newIds.some(id => previousIds.has(id))).toBe(false);
+});
+
+test("Ближайшие варианты показывают отличия и позволяют начать подбор заново", async ({ page, request }) => {
     await openQuestionnaire(page, fun);
     await finishQuestions(page, ["Картинг", "Один человек", "Без ограничений", "Утром", "Любой район"]);
     await showResults(page, fun, "Ближайшие варианты");
@@ -168,9 +200,10 @@ test("Ближайшие варианты показывают отличия и
         { name: "Кинотеатр «Лунный кадр»", unmatchedAnswers: [{ question: "Тип развлечения", answer: "Картинг" }] },
     ]);
 
-    await page.getByRole("link", { name: "К направлению", exact: true }).click();
-    await expect(page).toHaveURL(/\/podbor\/fun$/);
-    await expect(page.getByRole("heading", { name: fun.title, level: 1, exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Изменить ответы", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "К выбору направления", exact: true })).toHaveAttribute("href", "podbor");
+    await page.getByRole("link", { name: "Начать заново", exact: true }).click();
+    await expectFreshQuestionnaire(page, fun, "Картинг");
 });
 
 test("При нуле совпавших ответов каталог направления всё равно доступен", async ({ page }) => {
@@ -183,6 +216,25 @@ test("При нуле совпавших ответов каталог напр�
     await expect(cards).toHaveCount(7);
     await expect(cards.getByText(walk.title, { exact: true })).toHaveCount(7);
     await expect(cards.locator(".differences li")).toHaveText(Array(7).fill("Тип места — Природа за городом"));
+});
+
+test("Сброс восстановленной анкеты убирает ответы из ссылки даже после перезагрузки", async ({ page }) => {
+    const answers = ["Картинг", "Один человек", "Без ограничений", "Утром", "Любой район"];
+    await openQuestionnaire(page, fun);
+    await finishQuestions(page, answers);
+    await showResults(page, fun, "Ближайшие варианты");
+    await page.getByRole("link", { name: "Изменить ответы", exact: true }).click();
+    await expect(page).toHaveURL(/\/podbor\/fun\?answerId=/);
+    await expect(page.locator(".answers .answer-text")).toHaveText(answers);
+
+    await button(page, "Начать заново").click();
+    await expectFreshQuestionnaire(page, fun, "Картинг");
+    await page.reload();
+    await expectFreshQuestionnaire(page, fun, "Картинг");
+    await radio(page, "Кино").check();
+    await button(page, "Далее").click();
+    await expect(radio(page, "Один человек")).not.toBeChecked();
+    await expect(button(page, "Далее")).toBeDisabled();
 });
 
 test("Из ближайших вариантов можно изменить один ответ и получить точное совпадение", async ({ page }) => {

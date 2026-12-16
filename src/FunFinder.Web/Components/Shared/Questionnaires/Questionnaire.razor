@@ -1,6 +1,7 @@
 @using FunFinder.Web.Features.Selection
 @rendermode InteractiveServer
 @inject QuestionnaireService Questionnaires
+@inject NavigationManager Navigation
 
 <div class="questionnaire-body">
     @if (questions is null)
@@ -198,8 +199,13 @@
 
     private void Restart()
     {
+        if (InitialAnswerIds.Length > 0)
+        {
+            Navigation.NavigateTo($"podbor/{DirectionSlug}", replace: true);
+            return;
+        }
+
         Array.Clear(answers);
-        hasRestoredAnswers = false;
         MoveTo(0);
     }
 

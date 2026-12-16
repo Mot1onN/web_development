@@ -19,8 +19,17 @@
     color: #d4dfd4;
 }
 
-.result-count {
+.result-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem 1rem;
     margin-block: 1.35rem .55rem;
+}
+
+.result-count {
+    margin: 0;
     color: var(--muted);
     font-weight: 650;
 }
@@ -57,12 +66,25 @@
     background: var(--surface);
 }
 
-.message-action {
+.message-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
     margin-block-start: 1rem;
 }
 
+.restart-link {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--pine);
+}
+
+.restart-link:hover {
+    background: #edf4e6;
+}
+
 @media (max-width: 36rem) {
-    .message-action {
-        width: 100%;
+    .message-actions .button {
+        flex: 1 1 100%;
     }
 }
