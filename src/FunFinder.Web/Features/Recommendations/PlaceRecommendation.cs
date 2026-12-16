@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace FunFinder.Web.Features.Recommendations;
 
-internal sealed record PlaceRecommendation(
+public sealed record PlaceRecommendation(
     int Id,
     string Name,
     string Category,
@@ -13,7 +13,7 @@ internal sealed record PlaceRecommendation(
     public IReadOnlyList<UnmatchedAnswer>? UnmatchedAnswers { get; init; }
 }
 
-internal sealed record UnmatchedAnswer(string Question, string Answer);
+public sealed record UnmatchedAnswer(string Question, string Answer);
 
 internal sealed record PlaceRecommendationResult(
     IReadOnlyList<PlaceRecommendation> Places,

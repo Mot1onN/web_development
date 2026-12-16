@@ -1,0 +1,49 @@
+@using FunFinder.Web.Features.Recommendations
+@using Microsoft.AspNetCore.WebUtilities
+
+@{
+    var address = Place.Address?.Trim();
+}
+
+<article class="place-card" aria-labelledby="@TitleId">
+    <div>
+        <p class="category">@Place.Category</p>
+        <h2 id="@TitleId">@Place.Name</h2>
+        @if (!string.IsNullOrWhiteSpace(Place.Description))
+        {
+            <p class="description">@Place.Description</p>
+        }
+        @if (Place.UnmatchedAnswers is { Count: > 0 } unmatchedAnswers)
+        {
+            <p class="differences-title">Ответы без совпадения</p>
+            <ul class="differences" role="list">
+                @foreach (var unmatched in unmatchedAnswers)
+                {
+                    <li><strong>@unmatched.Question</strong> — @unmatched.Answer</li>
+                }
+            </ul>
+        }
+    </div>
+
+    <footer class="location">
+        <dl class="address">
+            <dt>Адрес</dt>
+            <dd>@(string.IsNullOrEmpty(address) ? "Не указан" : address)</dd>
+        </dl>
+        @if (address is { Length: > 0 })
+        {
+            <a class="map-link" href="@QueryHelpers.AddQueryString("https://yandex.ru/maps/", "text", address)"
+               target="_blank" rel="noopener noreferrer"
+               aria-label="@($"Открыть на карте {Place.Name} (Яндекс Карты, новая вкладка)")">
+                Открыть на карте <span aria-hidden="true">↗</span>
+            </a>
+        }
+    </footer>
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public PlaceRecommendation Place { get; set; } = null!;
+
+    private string TitleId => $"place-{Place.Id}-title";
+}
