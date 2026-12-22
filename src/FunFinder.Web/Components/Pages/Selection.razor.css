@@ -10,7 +10,7 @@
     color: #faf9f4;
 }
 
-h1 {
+.selection-intro h1 {
     margin: 0;
     font-size: var(--flow-title);
     font-weight: 780;
@@ -19,10 +19,36 @@ h1 {
     text-wrap: balance;
 }
 
-p {
+.selection-intro p {
     margin: .85rem 0 0;
     color: #d4dfd4;
     font-size: clamp(1rem, 2vw, 1.1rem);
+}
+
+.questionnaire {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--flow-radius);
+    background: var(--surface);
+}
+
+.questionnaire-header {
+    padding: var(--flow-padding);
+    background: var(--pine);
+    color: var(--lime);
+}
+
+.questionnaire-header h1 {
+    margin: 0;
+    font-size: var(--flow-title);
+    line-height: 1.1;
+    letter-spacing: -.055em;
+    overflow-wrap: anywhere;
+}
+
+.questionnaire-header p {
+    margin: .45rem 0 0;
+    color: #d4dfd4;
 }
 
 .selection-options {

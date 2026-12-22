@@ -22,10 +22,16 @@
 
     @if (selectedDirection is { } questionnaireDirection)
     {
-        <Questionnaire @key="questionnaireDirection.Slug"
-                       DirectionSlug="@questionnaireDirection.Slug"
-                       Title="@questionnaireDirection.Title"
-                       Description="@questionnaireDirection.QuestionnaireDescription" />
+        var titleId = $"{questionnaireDirection.Slug}-title";
+        var questionnaireKey = $"{questionnaireDirection.Slug}:{string.Join(",", initialAnswerIds)}";
+        <section class="questionnaire" aria-labelledby="@titleId">
+            <header class="questionnaire-header">
+                <h1 id="@titleId">@questionnaireDirection.Title</h1>
+                <p>@questionnaireDirection.QuestionnaireDescription</p>
+            </header>
+            <Questionnaire @key="questionnaireKey" DirectionSlug="@questionnaireDirection.Slug"
+                           InitialAnswerIds="@initialAnswerIds" />
+        </section>
     }
     else
     {
@@ -44,12 +50,17 @@
     [Parameter]
     public string? DirectionSlug { get; set; }
 
+    [SupplyParameterFromQuery(Name = AnswerQuery.ParameterName)]
+    public string[]? AnswerIds { get; set; }
+
     private ActivityDirection? selectedDirection;
+    private int[] initialAnswerIds = [];
 
     protected override void OnParametersSet()
     {
         selectedDirection = ActivityDirection.All.FirstOrDefault(direction =>
             string.Equals(direction.Slug, DirectionSlug, StringComparison.OrdinalIgnoreCase));
+        initialAnswerIds = AnswerQuery.Parse(AnswerIds) ?? [];
 
         if (DirectionSlug is not null && selectedDirection is null)
         {

@@ -56,3 +56,13 @@
     border-radius: .75rem;
     background: var(--surface);
 }
+
+.message-action {
+    margin-block-start: 1rem;
+}
+
+@media (max-width: 36rem) {
+    .message-action {
+        width: 100%;
+    }
+}

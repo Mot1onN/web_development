@@ -1,5 +1,4 @@
 @page "/podbor/{DirectionSlug}/results"
-@using System.Globalization
 @using FunFinder.Web.Components.Shared
 @using FunFinder.Web.Features.Recommendations
 @using FunFinder.Web.Features.Selection
@@ -12,8 +11,8 @@
 {
     <div class="results flow-shell">
         <nav class="flow-nav" aria-label="Навигация по подбору">
-            <a class="flow-link" href="podbor" aria-label="К выбору направления">
-                <span aria-hidden="true">←</span> К выбору
+            <a class="flow-link" href="@($"podbor/{currentDirection.Slug}")">
+                <span aria-hidden="true">←</span> К направлению
             </a>
         </nav>
 
@@ -36,6 +35,10 @@
         {
             <div class="message">
                 <h2>В этом направлении пока нет мест</h2>
+                @if (editAnswersUrl is { } editUrl)
+                {
+                    <a class="button button--primary message-action" href="@editUrl">Изменить ответы</a>
+                }
             </div>
         }
         else
@@ -44,6 +47,10 @@
             {
                 <div class="message">
                     <p>Точных совпадений нет. Показываем места с наибольшим числом совпадений. В карточках указано, какие ответы отличаются.</p>
+                    @if (editAnswersUrl is { } editUrl)
+                    {
+                        <a class="button button--primary message-action" href="@editUrl">Изменить ответы</a>
+                    }
                 </div>
             }
             <p class="result-count">Мест найдено — @recommendation.Places.Count</p>
@@ -63,7 +70,7 @@
     [Parameter]
     public string? DirectionSlug { get; set; }
 
-    [SupplyParameterFromQuery(Name = "answerId")]
+    [SupplyParameterFromQuery(Name = AnswerQuery.ParameterName)]
     public string[]? AnswerIds { get; set; }
 
     [CascadingParameter]
@@ -71,6 +78,7 @@
 
     private ActivityDirection? direction;
     private PlaceRecommendationResult? result;
+    private string? editAnswersUrl;
 
     private bool HasFilters => AnswerIds is { Length: > 0 };
     private string Heading => result?.HasAlternatives == true
@@ -80,6 +88,7 @@
     protected override async Task OnParametersSetAsync()
     {
         result = null;
+        editAnswersUrl = null;
         direction = ActivityDirection.All.FirstOrDefault(item =>
             string.Equals(item.Slug, DirectionSlug, StringComparison.OrdinalIgnoreCase));
 
@@ -89,21 +98,22 @@
             return;
         }
 
-        var values = AnswerIds ?? [];
-        var selectedIds = new int[values.Length];
-
-        for (var index = 0; index < values.Length; index++)
+        var selectedIds = AnswerQuery.Parse(AnswerIds);
+        if (selectedIds is null)
         {
-            if (!int.TryParse(values[index], NumberStyles.None, CultureInfo.InvariantCulture, out selectedIds[index]))
-            {
-                result = PlaceRecommendationResult.Invalid("answerIds", "В ссылке указан неверный идентификатор ответа.");
-                return;
-            }
+            result = PlaceRecommendationResult.Invalid("answerIds", "В ссылке указан неверный идентификатор ответа.");
+            return;
         }
 
         result = await Recommendations.FindAsync(
             direction.Slug,
             selectedIds,
             RequestContext?.RequestAborted ?? CancellationToken.None);
+
+        if (result.Errors is null && selectedIds.Length > 0
+            && (result.HasAlternatives || result.Places.Count == 0))
+        {
+            editAnswersUrl = AnswerQuery.AddTo($"podbor/{direction.Slug}", selectedIds);
+        }
     }
 }
