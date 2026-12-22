@@ -1,40 +1,9 @@
-.questionnaire {
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: var(--flow-radius);
-    background: var(--surface);
-}
-
-.questionnaire-header,
 .questionnaire-body {
     padding: var(--flow-padding);
 }
 
-.questionnaire-header {
-    background: var(--pine);
-    color: var(--lime);
-}
-
-h1,
-h2,
-.questionnaire-header p {
-    margin: 0;
-}
-
-h1 {
-    font-size: var(--flow-title);
-    line-height: 1.1;
-    letter-spacing: -.055em;
-    overflow-wrap: anywhere;
-}
-
-.questionnaire-header p {
-    margin-top: .45rem;
-    color: #d4dfd4;
-}
-
 h2 {
-    margin-bottom: 1rem;
+    margin: 0 0 1rem;
     font-size: clamp(1.35rem, 3.4vw, 1.85rem);
     line-height: 1.2;
     letter-spacing: -.035em;
@@ -206,4 +175,33 @@ fieldset {
 .answers dd {
     margin: 0;
     font-weight: 650;
+}
+
+.answer-value {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem .75rem;
+}
+
+.answer-text {
+    flex: 1 1 8rem;
+    min-width: 0;
+}
+
+.answer-edit {
+    min-height: 2.75rem;
+    margin-inline-start: auto;
+    padding: .35rem .65rem;
+    border: 1px solid var(--line);
+    border-radius: .55rem;
+    background: transparent;
+    color: var(--focus);
+    font: inherit;
+    font-size: .875rem;
+    cursor: pointer;
+}
+
+.answer-edit:hover:not(:disabled) {
+    background: #f1f4ea;
 }
