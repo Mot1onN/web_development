@@ -58,14 +58,17 @@
         }
         else
         {
-            @if (recommendation.HasAlternatives && editAnswersUrl is { } editUrl)
+            @if (recommendation.HasAlternatives)
             {
                 <div class="message">
                     <p>Точных совпадений нет. Показываем места с наибольшим числом совпадений. В карточках указано, какие ответы отличаются.</p>
-                    <div class="message-actions">
-                        <a class="button button--primary" href="@editUrl">Изменить ответы</a>
-                        <a class="button restart-link" href="@questionnaireUrl">Начать заново</a>
-                    </div>
+                    @if (editAnswersUrl is { } editUrl)
+                    {
+                        <div class="message-actions">
+                            <a class="button button--primary" href="@editUrl">Изменить ответы</a>
+                            <a class="button restart-link" href="@questionnaireUrl">Начать заново</a>
+                        </div>
+                    }
                 </div>
             }
             <div class="result-toolbar">
