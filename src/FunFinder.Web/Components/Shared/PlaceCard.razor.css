@@ -45,10 +45,35 @@ h2 {
 
 .location {
     display: grid;
-    gap: .16rem;
+    justify-items: start;
+    gap: .65rem;
     margin: auto 0 0;
     padding-block-start: .75rem;
     border-block-start: 1px solid var(--line);
+}
+
+.address {
+    display: grid;
+    gap: .16rem;
+    margin: 0;
+}
+
+.map-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    min-height: 2.75rem;
+    max-width: 100%;
+    padding: .35rem .7rem;
+    border-radius: .55rem;
+    background: #edf4e6;
+    color: var(--pine);
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.map-link:hover {
+    background: #e3eedb;
 }
 
 dt {

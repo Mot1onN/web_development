@@ -13,8 +13,9 @@ test("С главной открывается каталог выбранног
     await expect(page.getByText(places.food.address, { exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: places.bowling.name })).toHaveCount(0);
 
-    await page.getByRole("link", { name: "К выбору направления" }).click();
-    await expect(page.getByRole("heading", { name: "Чем хотите заняться?", level: 1 })).toBeVisible();
+    await page.getByRole("link", { name: "К направлению", exact: true }).click();
+    await expect(page).toHaveURL(/\/podbor\/food$/);
+    await expect(page.getByRole("heading", { name: "Покушать", level: 1, exact: true })).toBeVisible();
     await page.goBack();
     await expect(page.getByRole("heading", { name: places.food.name })).toBeVisible();
 });
