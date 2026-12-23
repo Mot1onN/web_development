@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
+import { seedResults } from "./seed-results.mjs";
 
 const run = promisify(execFile);
 const root = fileURLToPath(new URL("../../../", import.meta.url));
@@ -45,6 +46,7 @@ export default async function startApp() {
         await run("dotnet", [
             "ef", "database", "update", "--project", project, "--configuration", "Release", "--no-build",
         ], commandOptions);
+        seedResults(databasePath);
 
         app = spawn("dotnet", [
             join("bin", "Release", "net10.0", "FunFinder.Web.dll"), "--urls", "http://127.0.0.1:0",
