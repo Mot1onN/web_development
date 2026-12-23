@@ -3,6 +3,23 @@ import { answers, places } from "../support/seed-results.mjs";
 
 const entertainment = "/podbor/fun/results";
 
+async function submitEntertainmentAnswers(page, activity, time) {
+    await page.getByRole("radio", { name: activity, exact: true }).check();
+    await page.getByRole("button", { name: "Далее", exact: true }).click();
+    await page.getByRole("radio", { name: time, exact: true }).check();
+    await page.getByRole("button", { name: "Проверить ответы" }).click();
+    await expect(page.getByRole("heading", { name: "Ваши ответы" })).toBeVisible();
+    await page.getByRole("link", { name: "Подобрать места" }).click();
+}
+
+async function expectFreshEntertainmentQuestionnaire(page) {
+    await expect(page).toHaveURL(/\/podbor\/fun$/);
+    await expect(page.getByText("Вопрос 1 из 2", { exact: true })).toBeVisible();
+    await expect(page.getByRole("radio", { name: "Боулинг", exact: true })).toBeEnabled();
+    await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Далее", exact: true })).toBeDisabled();
+}
+
 test("С главной открывается каталог выбранного направления", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "Начать подбор" }).click();
@@ -25,6 +42,7 @@ test("Без фильтров видны все места выбранного 
     const catalog = page.getByRole("list", { name: "Все места" });
     await expect(catalog.getByRole("listitem")).toHaveCount(2);
     await expect(catalog.getByRole("heading")).toHaveText([places.bowling.name, places.karting.name]);
+    await expect(page.getByRole("link", { name: "Начать заново", exact: true })).toHaveCount(0);
 });
 
 test("Анкета открывает точное совпадение, которое возвращает API", async ({ page, request }) => {
@@ -36,12 +54,7 @@ test("Анкета открывает точное совпадение, кот�
     expect(result[0].name).toBe(places.bowling.name);
 
     await page.goto("/podbor/fun");
-    await page.getByRole("radio", { name: "Боулинг", exact: true }).check();
-    await page.getByRole("button", { name: "Далее", exact: true }).click();
-    await page.getByRole("radio", { name: "Вечером", exact: true }).check();
-    await page.getByRole("button", { name: "Проверить ответы" }).click();
-    await expect(page.getByRole("heading", { name: "Ваши ответы" })).toBeVisible();
-    await page.getByRole("link", { name: "Подобрать места" }).click();
+    await submitEntertainmentAnswers(page, "Боулинг", "Вечером");
     await expect(page).toHaveURL(url =>
         url.pathname === entertainment && url.searchParams.getAll("answerId").join(",") === answerIds.join(","),
     );
@@ -51,7 +64,23 @@ test("Анкета открывает точное совпадение, кот�
     await expect(catalog.getByText(result[0].address, { exact: true })).toBeVisible();
 });
 
-test("При отсутствии точного совпадения указаны ближайшие места и отличия", async ({ page }) => {
+test("После точного подбора можно сбросить анкету и получить новую выдачу", async ({ page }) => {
+    await page.goto("/podbor/fun");
+    await submitEntertainmentAnswers(page, "Боулинг", "Вечером");
+    const catalog = page.getByRole("list", { name: "Подходящие места" });
+    await expect(catalog.getByRole("heading")).toHaveText([places.bowling.name]);
+
+    await page.getByRole("link", { name: "Начать заново", exact: true }).click();
+    await expectFreshEntertainmentQuestionnaire(page);
+    await submitEntertainmentAnswers(page, "Картинг", "Утром");
+    await expect(page).toHaveURL(url =>
+        url.pathname === entertainment
+        && url.searchParams.getAll("answerId").join(",") === [answers.karting, answers.morning].join(","),
+    );
+    await expect(catalog.getByRole("heading")).toHaveText([places.karting.name]);
+});
+
+test("Ближайшие варианты показывают отличия и позволяют начать подбор заново", async ({ page }) => {
     await page.goto(`${entertainment}?answerId=${answers.bowling}&answerId=${answers.morning}`);
     const catalog = page.getByRole("list", { name: "Ближайшие варианты" });
     const bowling = catalog.getByRole("article", { name: places.bowling.name });
@@ -59,6 +88,28 @@ test("При отсутствии точного совпадения указа
     await expect(bowling.getByText("Ответы без совпадения", { exact: true })).toBeVisible();
     await expect(bowling.getByRole("listitem")).toHaveText("Время — Утром");
     await expect(karting.getByRole("listitem")).toHaveText("Вид развлечения — Боулинг");
+    await expect(page.getByRole("link", { name: "Изменить ответы", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "К выбору направления", exact: true })).toHaveAttribute("href", "podbor");
+    await page.getByRole("link", { name: "Начать заново", exact: true }).click();
+    await expectFreshEntertainmentQuestionnaire(page);
+});
+
+test("Сброс восстановленной анкеты удаляет ответы из ссылки даже после перезагрузки", async ({ page }) => {
+    await page.goto(`${entertainment}?answerId=${answers.bowling}&answerId=${answers.morning}`);
+    await page.getByRole("link", { name: "Изменить ответы", exact: true }).click();
+    await expect(page).toHaveURL(/\/podbor\/fun\?answerId=/);
+    await expect(page.locator(".answers .answer-text")).toHaveText(["Боулинг", "Утром"]);
+
+    await page.getByRole("button", { name: "Начать заново", exact: true }).click();
+    await expectFreshEntertainmentQuestionnaire(page);
+    await page.reload();
+    await expectFreshEntertainmentQuestionnaire(page);
+    await page.getByRole("radio", { name: "Картинг", exact: true }).check();
+    await page.getByRole("button", { name: "Далее", exact: true }).click();
+    const previousAnswer = page.getByRole("radio", { name: "Утром", exact: true });
+    await expect(previousAnswer).toBeVisible();
+    await expect(previousAnswer).not.toBeChecked();
+    await expect(page.getByRole("button", { name: "Проверить ответы", exact: true })).toBeDisabled();
 });
 
 test("Пустой каталог показывает сообщение", async ({ page }) => {

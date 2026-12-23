@@ -9,11 +9,23 @@
 
 @if (direction is { } currentDirection && result is { } recommendation)
 {
+    var questionnaireUrl = $"podbor/{currentDirection.Slug}";
+    var isSearchResult = HasFilters && recommendation.Errors is null;
+
     <div class="results flow-shell">
         <nav class="flow-nav" aria-label="Навигация по подбору">
-            <a class="flow-link" href="@($"podbor/{currentDirection.Slug}")">
-                <span aria-hidden="true">←</span> К направлению
-            </a>
+            @if (isSearchResult)
+            {
+                <a class="flow-link" href="podbor" aria-label="К выбору направления">
+                    <span aria-hidden="true">←</span> К выбору
+                </a>
+            }
+            else
+            {
+                <a class="flow-link" href="@questionnaireUrl">
+                    <span aria-hidden="true">←</span> К направлению
+                </a>
+            }
         </nav>
 
         <header class="results-heading">
@@ -37,7 +49,10 @@
                 <h2>В этом направлении пока нет мест</h2>
                 @if (editAnswersUrl is { } editUrl)
                 {
-                    <a class="button button--primary message-action" href="@editUrl">Изменить ответы</a>
+                    <div class="message-actions">
+                        <a class="button button--primary" href="@editUrl">Изменить ответы</a>
+                        <a class="button restart-link" href="@questionnaireUrl">Начать заново</a>
+                    </div>
                 }
             </div>
         }
@@ -49,11 +64,20 @@
                     <p>Точных совпадений нет. Показываем места с наибольшим числом совпадений. В карточках указано, какие ответы отличаются.</p>
                     @if (editAnswersUrl is { } editUrl)
                     {
-                        <a class="button button--primary message-action" href="@editUrl">Изменить ответы</a>
+                        <div class="message-actions">
+                            <a class="button button--primary" href="@editUrl">Изменить ответы</a>
+                            <a class="button restart-link" href="@questionnaireUrl">Начать заново</a>
+                        </div>
                     }
                 </div>
             }
-            <p class="result-count">Мест найдено — @recommendation.Places.Count</p>
+            <div class="result-toolbar">
+                <p class="result-count">Мест найдено — @recommendation.Places.Count</p>
+                @if (isSearchResult && !recommendation.HasAlternatives)
+                {
+                    <a class="button restart-link" href="@questionnaireUrl">Начать заново</a>
+                }
+            </div>
             <ul class="place-list" role="list" aria-label="@Heading">
                 @foreach (var place in recommendation.Places)
                 {
